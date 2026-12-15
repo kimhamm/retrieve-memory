@@ -1,0 +1,49 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01M9XZDYXE7Q6CAWCBRE43DV7E",
+  "strategy": "manual-commit",
+  "branch": "demo-ui",
+  "checkpoints_count": 8,
+  "files_touched": [
+    "app.py",
+    "demo_flow.py"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 48,
+    "cache_creation_tokens": 126083,
+    "cache_read_tokens": 6582153,
+    "output_tokens": 14926,
+    "api_call_count": 24,
+    "subagent_tokens": {
+      "input_tokens": 4,
+      "cache_creation_tokens": 12356,
+      "cache_read_tokens": 3921,
+      "output_tokens": 1752,
+      "api_call_count": 2
+    },
+    "subagent_tokens_complete": true
+  },
+  "redaction": {
+    "replacements": 121,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 58,
+      "credentialed_uri": 0,
+      "entropy": 63,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
