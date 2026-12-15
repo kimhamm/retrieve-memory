@@ -1,0 +1,5 @@
+done
+
+---
+
+Snyk Code is now enabled for the kimhamm org. Before running, make sure .env, .venv/, .cognee_system/, .data_storage/ and out/ are excluded from upload (add a .snyk exclude if needed; don't read .env). Then run `snyk code test`. Fix high-severity issues if they're real and quick (<15 min); otherwise document them. Update the README Security section with the code scan result, then branch → PR → fast-forward main as before. Stop by 14:30.
