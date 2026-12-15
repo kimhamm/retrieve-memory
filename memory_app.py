@@ -13,14 +13,20 @@ Usage:
 
 import argparse
 import asyncio
+import os
 import re
 from pathlib import Path
 
 from dotenv import find_dotenv, load_dotenv
+from pydantic import BaseModel, Field
 
 load_dotenv(find_dotenv(usecwd=True))  # LLM/embedding keys from .env (never printed)
+# Session memory replays earlier Q&A as "Previous conversation" inside the retrieval
+# context, so old answers leak into new ones. Answers must come from the graph only.
+os.environ.setdefault("CACHING", "false")
 
 import cognee  # noqa: E402  (import after env is loaded)
+from cognee.infrastructure.llm.LLMGateway import LLMGateway  # noqa: E402
 from cognee.tasks.ingestion.data_item import DataItem  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent
@@ -85,18 +91,67 @@ async def remember(reset: bool, only: set[str] | None, cases_only: bool) -> None
 
 
 # ---------------------------------------------------------------- recall
-def answer_text(results) -> str:
-    if not results:
-        return "(no results)"
-    # cognee 1.6 graph_completion entries carry .text + .dataset_name (one answer per dataset)
-    return "\n\n".join(
-        f"[{getattr(r, 'dataset_name', '?')}] {getattr(r, 'text', None) or getattr(r, 'answer', None) or r}"
-        for r in results
+# Decision: cognee.recall() fans a multi-dataset query out per dataset and returns one
+# LLM answer per dataset (ENABLE_BACKEND_ACCESS_CONTROL gives each dataset its own DB).
+# That produced 3 answers per question, two of them "context doesn't say" noise, and the
+# per-dataset prompt dropped case IDs. So we retrieve CONTEXT ONLY from each dataset and
+# make ONE grounded LLM call ourselves, with citations checked against the context.
+CASE_ID = re.compile(r"\bCASE-[A-Z]+-[A-Z]+-\d+\b")
+SOURCE_FILE = re.compile(r"<!-- file: ([\w./-]+) -->")
+
+SYNTH_PROMPT = """You are a medical-bill advocate. Answer the patient's question in ONE answer
+using ONLY the context sections below (collective memory of past cases, payer policies,
+reference summaries, and possibly this patient's own case file).
+Rules:
+- Merge everything into a single, direct answer in plain language (under 180 words).
+- If a section is irrelevant, ignore it silently. Never write "the context doesn't say".
+- Prefer what past case OUTCOMES show actually won or lost; name the deciding difference.
+- supporting_cases: the past case IDs (format CASE-XX-XX-NN) whose outcomes support the answer,
+  including a contrasting lost case when it explains what to avoid. Only IDs present in context.
+- sources: the file paths shown as <!-- file: ... --> that you relied on.
+- Regulation content is a fictional summary, not legal advice."""
+
+
+class Grounded(BaseModel):
+    answer: str
+    supporting_cases: list[str] = Field(default_factory=list)
+    sources: list[str] = Field(default_factory=list)
+
+
+async def gather_context(question: str, datasets: list[str]) -> dict[str, str]:
+    """Context-only retrieval, one dataset at a time (no per-dataset LLM answer)."""
+    out = {}
+    for ds in datasets:
+        res = await cognee.recall(question, datasets=[ds], only_context=True, auto_route=False)
+        text = "\n".join(getattr(r, "text", "") or "" for r in res)
+        out[ds] = text.split("Context:", 1)[-1].strip()  # drop cognee's prompt preamble
+    return out
+
+
+async def ask(question: str, datasets: list[str] | None = None, extra: str = "") -> Grounded:
+    ctx = await gather_context(question, datasets or ALL_DATASETS)
+    body = "\n\n".join(f"=== dataset: {ds} ===\n{text}" for ds, text in ctx.items() if text)
+    g = await LLMGateway.acreate_structured_output(
+        text_input=f"Question: {question}\n{extra}\n\nContext:\n{body}",
+        system_prompt=SYNTH_PROMPT,
+        response_model=Grounded,
+    )
+    # Citation guard: keep only IDs / files that really appear in the retrieved context.
+    seen_ids, seen_files = set(CASE_ID.findall(body)), set(SOURCE_FILE.findall(body))
+    g.supporting_cases = sorted({c for c in g.supporting_cases if c in seen_ids})
+    g.sources = sorted({s for s in g.sources if s in seen_files})
+    return g
+
+
+def render(g: Grounded) -> str:
+    return (
+        f"{g.answer}\n\nSupporting cases: {', '.join(g.supporting_cases) or 'none'}\n"
+        f"Sources: {', '.join(g.sources) or 'none'}"
     )
 
 
 async def recall(question: str) -> str:
-    return answer_text(await cognee.recall(question, datasets=ALL_DATASETS))
+    return render(await ask(question))
 
 
 def load_questions() -> list[dict]:
