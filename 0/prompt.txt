@@ -1,0 +1,36 @@
+Change the demo to a "live memory" view.
+
+1. Simulation (run now in background, separate Cognee state so the PT-2001 demo isn't touched):
+   `python memory_app.py simulate --n 8`: start with collective memory = reference + payer_policies only (no past cases). 8 fictional patients PT-3001..3008 in fixed order (Northstar ER x3, Bluepeak MRI incl. one right after the July bulletin, one duplicate claim, one ambulance, mixed). Each: handle → rule-based insurer simulator (Northstar OON ER approves only if NSA AND triage evidence; Bluepeak CO-197 after July needs peer-to-peer; CO-18 only via corrected claim; ground ambulance + NSA = denied) → outcome anonymized into playbook. Also run the same 8 with --no-memory. Write an ordered event log to out/sim/events.json: each event = {step, patient, type: ingest|recall|letter|decision|learn, text, memory_card_ids_used, memory_card_added}.
+2. UI: make the page two columns. LEFT = event stream (what happens). RIGHT = sticky "Memory" panel with two sections: "🧠 Shared memory" (cards like "Northstar ER: NSA + triage → won ×2") and "👤 Patient memory".
+   - Buttons "Next event ▶" and "Auto-play" (2 s per event) replay events.json from session_state.
+   - When an event adds memory, append a card on the right marked "✨ NEW" (highlight for the next 2 events).
+   - When an event recalls memory, show "Recalled ← <card>" on the left and highlight that card on the right.
+   - Footer counter: "First-appeal wins — with memory X/8 · without Y/8".
+   - Caption: "Replay of a real run. Insurer decisions simulated with rules from our scenarios."
+   Keep the existing tabs (PT-2001 live run, Day 7, Report outcome, Why, Graph) below or as secondary tabs; make this live-memory view the first thing on screen.
+3. Branch → PR → fast-forward main. Tell me the numbers and when to reload.
+
+---
+
+<task-notification>
+<task-id>bl0wo7xz3</task-id>
+<tool-use-id>toolu_01DLUSfkTkX8AUmzNuKxRnRL</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-sungwukchoi-practice-agentic-hack-1215-retrieve-memory/b4ded2a6-749c-472e-a1fb-006bf312b189/tasks/bl0wo7xz3.output</output-file>
+<status>completed</status>
+<summary>Background command "Run 8-patient live-memory simulation (separate Cognee state)" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+how long until the simulation finishes?
+
+---
+
+<task-notification>
+<task-id>b4e1a8in3</task-id>
+<tool-use-id>toolu_016bTEBesWS1tvnzVnTfpvdz</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-sungwukchoi-practice-agentic-hack-1215-retrieve-memory/b4ded2a6-749c-472e-a1fb-006bf312b189/tasks/b4e1a8in3.output</output-file>
+<status>completed</status>
+<summary>Background command "Re-run simulation with unbuffered output" completed (exit code 0)</summary>
+</task-notification>
