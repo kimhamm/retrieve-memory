@@ -1,0 +1,40 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01M9XWW2JDFVDT5Q8RDNJ9VB94",
+  "strategy": "manual-commit",
+  "branch": "ui-fixes",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "app.py"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 7,
+    "cache_creation_tokens": 3075,
+    "cache_read_tokens": 1170760,
+    "output_tokens": 3053,
+    "api_call_count": 4
+  },
+  "redaction": {
+    "replacements": 88,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 45,
+      "credentialed_uri": 0,
+      "entropy": 43,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}

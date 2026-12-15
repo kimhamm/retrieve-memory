@@ -1,0 +1,7 @@
+<pasted_content id="1ce1">
+Three quick UI fixes (15 min max):
+1. Subtitle must be exactly "Every denial we've seen helps you win yours" (keep "Fictional data · Not legal advice" small). Page title (browser tab): "Retrieve".
+2. Add the missing tab "Why? (Entire)": text input prefilled with "Why does the agent cite case IDs and give one merged answer?", a button that runs the existing why command, and show the answer plus the checkpoint ID 01M9XPMXZXKM9XYPQ3MAK167K0. Also show a short static list of key decision checkpoints so it works even before clicking.
+3. Memory graph: make the embedded graph start in Force layout and auto-fit to view on load (if the HTML supports it via URL/param or a small injected script). If not possible in 10 min, skip.
+Then branch → PR → fast-forward main. Tell me when to reload.
+</pasted_content id="1ce1">
