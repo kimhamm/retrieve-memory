@@ -1,0 +1,73 @@
+{
+  "facts": {
+    "payer": "Northstar Health Plan",
+    "provider": "Valley Crest Hospital",
+    "provider_network": "out-of-network",
+    "service": "Emergency department visit (ED visit, high severity/level 5)",
+    "codes": [
+      "99285"
+    ],
+    "carc": "CO-242",
+    "claim_number": "NS-26-0904415",
+    "member_id": "NSH-77810-02",
+    "date_of_service": "2026-09-12",
+    "denial_notice_date": "2026-09-30",
+    "amount_billed": 2340.0,
+    "documents_patient_has": [
+      "Notice of Adverse Benefit Determination",
+      "Explanation of Benefits (EOB)"
+    ],
+    "patient_story": "Went to Valley Crest at night with bad chest tightness because it was the closest ER. The patient did not know it was out of network."
+  },
+  "deadline": {
+    "notice_date": "2026-09-30",
+    "deadline": "2027-03-29",
+    "days_left": 104,
+    "today": "2026-12-15"
+  },
+  "plan": {
+    "action": "internal_appeal",
+    "headline": "File the first-level internal appeal by March 29, 2027, with the ER triage record to support coverage of this out-of-network emergency visit at in-network cost sharing.",
+    "arguments": [
+      "Cite the No Surprises Act\u2019s emergency-service protections: emergency care at an out-of-network facility should be covered at in-network cost sharing, regardless of network status.",
+      "Explain the prudent-layperson basis: the patient had bad chest tightness, went to the closest ER at night, and reasonably sought immediate care; the final diagnosis is not the test for whether the presentation was an emergency.",
+      "Attach Valley Crest\u2019s ED triage record as objective evidence of the presenting complaint, acuity, and vital signs, along with the itemized bill and EOB. This matches the package that won at Northstar on similar CO-242 emergency claims."
+    ],
+    "documents_have": [
+      "Northstar Notice of Adverse Benefit Determination for claim NS-26-0904415",
+      "Northstar EOB for claim NS-26-0904415"
+    ],
+    "documents_missing": [
+      {
+        "document": "Valley Crest ED triage record, including acuity level, presenting complaint, and vital signs",
+        "how_to_get": "Request the ED triage sheet and related arrival records from Valley Crest Hospital\u2019s medical-records department; specify the September 12, 2026 visit and ask for the acuity/ESI level, chief complaint, and initial vital signs."
+      },
+      {
+        "document": "Itemized hospital bill",
+        "how_to_get": "Request an itemized bill for the September 12, 2026 ED visit from Valley Crest Hospital\u2019s billing office."
+      }
+    ],
+    "pitfalls": [
+      "A No Surprises Act citation without clinical documentation of the emergency was denied as insufficient evidence; obtain and include the triage record.",
+      "Do not miss the March 29, 2027 appeal deadline. A similar Northstar appeal was rejected as untimely without review of its merits."
+    ],
+    "supporting_cases": [
+      "CASE-NS-ER-01",
+      "CASE-NS-ER-02",
+      "CASE-NS-ER-03",
+      "CASE-NS-LATE-01"
+    ],
+    "sources": [
+      "PT-2001/denial_letter.md",
+      "PT-2001/eob.md",
+      "cases/CASE-NS-ER-01/appeal_summary.md",
+      "cases/CASE-NS-ER-01/outcome.md",
+      "cases/CASE-NS-ER-02/appeal_summary.md",
+      "cases/CASE-NS-ER-02/outcome.md",
+      "cases/CASE-NS-ER-03/outcome.md",
+      "cases/CASE-NS-LATE-01/outcome.md",
+      "reference/appeal_rules.md",
+      "reference/no_surprises_act_summary.md"
+    ]
+  }
+}
