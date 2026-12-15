@@ -1,0 +1,1 @@
+Snyk is logged in. Resume item 2: create requirements.txt, run snyk test and snyk code test, fix high/critical only, add the README Security section, then branch → PR → fast-forward main as before.
