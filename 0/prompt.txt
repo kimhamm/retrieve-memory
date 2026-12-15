@@ -1,0 +1,25 @@
+Yes. Open a PR from submission into main on GitHub and merge it (merge commit or fast-forward, no squash, so commit SHAs stay linked to the checkpoints). Note: the active gh account on this machine is HEMP-Choi (company) — use the kimhamm account for this (e.g. GH_TOKEN=REDACTED auth token --user kimhamm)). Do not switch the global gh account. Then confirm GitHub main = 236ef53 and that Entire's mirror shows the same.
+
+---
+
+<pasted_content id="1ce1">
+Great. Submission is safe. Now bonus items, in this order. Deadline 3:30 PM; stop new work at 3:00.
+
+Workflow for every change from now on: work on a branch, commit, push the branch, then fast-forward main via the GitHub API exactly like PR #1 (kimhamm token, force=false). Don't push to main directly.
+
+1. App explains its own development (Entire → Cognee):
+   - Export the decision checkpoint 01M9XPMXZXKM9XYPQ3MAK167K0 as a short summary (what we tried, what went wrong, what we changed, why). Use `entire checkpoint explain`. Do NOT include raw transcript, local paths, or emails — summary only.
+   - Save it to data/dev_decisions/ and load it into a new dataset "dev_decisions".
+   - Add a command: `python memory_app.py why "<question>"` that recalls only from dev_decisions.
+   - Test in a fresh process: why "Why does the agent cite case IDs and give one merged answer?"
+
+2. Security (Snyk):
+   - Check if the Snyk CLI or the Claude Code Snyk plugin is available. If not, tell me the exact install/login command and stop this item (I'll do the login myself).
+   - If available, run `snyk test` (dependencies) and `snyk code test` (code). Fix only high/critical issues. Add a requirements.txt with pinned versions if missing.
+   - Add a "Security" section to README: what was scanned, results, and our privacy measures (no patient tokens in shared memory, scrub() + assert guard, .env ignored).
+
+3. Visible memory:
+   - Find how to open Cognee's graph view for our data (e.g. `cognee-cli -ui` or a graph export to HTML). Make one command or script that opens it showing the playbook graph. Tell me how to launch it for the demo. Don't open any window yourself.
+
+4. Update README "Bonus criteria implemented" to match what actually works. Commit, push, fast-forward main, and show me `entire checkpoint list` and the main SHA.
+</pasted_content id="1ce1">
