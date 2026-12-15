@@ -9,6 +9,8 @@ Usage:
     python memory_app.py remember [--reset] [--only S1,S2] [--cases-only]
     python memory_app.py recall "question"
     python memory_app.py eval [--out eval/last_run.md]
+    python memory_app.py handle PT-2001 [--no-memory]
+    python memory_app.py outcome PT-2001 approved --note "..."
 """
 
 import argparse
@@ -24,6 +26,7 @@ load_dotenv(find_dotenv(usecwd=True))  # LLM/embedding keys from .env (never pri
 # Session memory replays earlier Q&A as "Previous conversation" inside the retrieval
 # context, so old answers leak into new ones. Answers must come from the graph only.
 os.environ.setdefault("CACHING", "false")
+os.environ.setdefault("LOG_LEVEL", "ERROR")  # keep the patient-facing CLI readable (log file still written)
 
 import cognee  # noqa: E402  (import after env is loaded)
 from cognee.infrastructure.llm.LLMGateway import LLMGateway  # noqa: E402
@@ -197,8 +200,25 @@ def main() -> None:
     p_eval = sub.add_parser("eval", help="run recall for every question in eval/questions.md")
     p_eval.add_argument("--out", type=Path, help="also write results to this markdown file")
 
+    p_handle = sub.add_parser("handle", help="agent: handle a patient's new denial from demo/<PT>/")
+    p_handle.add_argument("patient")
+    p_handle.add_argument("--no-memory", action="store_true", help="baseline: LLM only, no Cognee")
+    p_handle.add_argument("--fresh", action="store_true", help="demo: empty this patient's dataset first")
+
+    p_out = sub.add_parser("outcome", help="record a case outcome and feed it back to collective memory")
+    p_out.add_argument("patient")
+    p_out.add_argument("result", choices=["approved", "partial", "denied"])
+    p_out.add_argument("--note", required=True, help="what worked / why (no patient identifiers)")
+
     args = parser.parse_args()
-    if args.command == "remember":
+    if args.command in ("handle", "outcome"):
+        import agent  # local import: agent.py imports this module
+
+        if args.command == "handle":
+            asyncio.run(agent.handle_no_memory(args.patient) if args.no_memory else agent.handle(args.patient, args.fresh))
+        else:
+            asyncio.run(agent.outcome(args.patient, args.result, args.note))
+    elif args.command == "remember":
         only = set(args.only.split(",")) if args.only else None
         asyncio.run(remember(args.reset, only, args.cases_only))
     elif args.command == "recall":
