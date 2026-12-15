@@ -128,16 +128,36 @@ def ner_tally() -> tuple[int, int]:
 
 
 # ---------------------------------------------------------------- page
-st.set_page_config(page_title="Retrieve — bill advocate", page_icon="🩺", layout="wide")
+st.set_page_config(page_title="Retrieve", page_icon="🩺", layout="wide")
 st.title("Retrieve")
-st.caption("A patient faces this once. The agent has seen it a thousand times. · Fictional data · Not legal advice")
+st.markdown("#### Every denial we've seen helps you win yours")
+st.caption("Fictional data · Not legal advice")
 
 pid = st.sidebar.text_input("Patient token", "PT-2001")
 st.sidebar.caption(f"Inbox: demo/{pid}/ · Output: out/{pid}/")
 
-tab_new, tab_day7, tab_outcome, tab_graph = st.tabs(
-    ["New denial", "Day 7: patient comes back (app restarted)", "Report outcome", "Memory graph"]
+tab_new, tab_day7, tab_outcome, tab_why, tab_graph = st.tabs(
+    ["New denial", "Day 7: patient comes back (app restarted)", "Report outcome", "Why? (Entire)", "Memory graph"]
 )
+
+KEY_DECISIONS = [  # static, so the tab is useful before any click (summaries in data/dev_decisions/)
+    ("01M9XPMXZXKM9XYPQ3MAK167K0", "b257873",
+     "One merged answer with verified case IDs. Per-dataset answers were noisy, and the session cache leaked old answers."),
+    ("01M9XQ69CE1P341BX0SM1A8X2A", "5a34718",
+     "Scrub patient IDs before sharing outcomes, with an assert as the last guard. The guard caught a leaked claim number."),
+]
+
+# Graph HTML supports Force layout via its own buttons; Streamlit embeds via srcdoc, so no URL hash.
+# Click "Force" (data-layout="organic") and "Fit to view" (#btn-fit) after load, then re-fit as it settles.
+GRAPH_BOOT = """<script>
+window.addEventListener('load', function () {
+  var f = document.querySelector('.ctrl-btn[data-layout="organic"]');
+  if (f && !f.classList.contains('active')) f.click();
+  [800, 2000, 4000].forEach(function (t) {
+    setTimeout(function () { var b = document.getElementById('btn-fit'); if (b) b.click(); }, t);
+  });
+});
+</script>"""
 
 # ---- New denial
 with tab_new:
@@ -242,6 +262,26 @@ with tab_outcome:
         with st.expander("Agent console output"):
             st.code(out)
 
+# ---- Why? (Entire)
+with tab_why:
+    st.write("The app explains its own development. It recalls from the `dev_decisions` memory, "
+             "which holds summaries of our Entire checkpoints.")
+    st.markdown("**Key decision checkpoints**")
+    for cp, sha, what in KEY_DECISIONS:
+        st.markdown(f"- `{cp}` (commit `{sha}`): {what}")
+    q = st.text_input("Ask why", "Why does the agent cite case IDs and give one merged answer?")
+    if st.button("Ask", type="primary", key="why-btn"):
+        with st.spinner("Recalling from dev_decisions…"):
+            st.session_state["why_out"] = run_cli("why", q)
+    if "why_out" in st.session_state:
+        out = st.session_state["why_out"]
+        answer = out.split("\nEntire checkpoints:")[0].strip()
+        cps = re.findall(r"\b01[0-9A-Z]{24}\b", out)
+        st.info(answer)
+        for cp in dict.fromkeys(cps):
+            st.markdown(f"**Entire checkpoint:** `{cp}`")
+            st.code(f"entire checkpoint explain {cp}", language="bash")
+
 # ---- Graph (last priority)
 with tab_graph:
     st.write("Cognee's knowledge graph: the neighborhood around Northstar out-of-network ER cases "
@@ -251,5 +291,7 @@ with tab_graph:
         with st.spinner("Rendering graph…"):
             run_cli("graph", "--query", "Northstar Health Plan out-of-network emergency room CO-242", "--out-name", "playbook_northstar")
     if g.exists():
-        st.components.v1.html(g.read_text(), height=700, scrolling=True)
+        html = g.read_text()
+        html = html.replace("</body>", GRAPH_BOOT + "</body>", 1) if "</body>" in html else html + GRAPH_BOOT
+        st.components.v1.html(html, height=700, scrolling=True)
         st.caption("Needs internet (d3 from CDN).")
