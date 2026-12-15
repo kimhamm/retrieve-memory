@@ -7,10 +7,10 @@
 
 **Answer:**
 
-Submit a first-level appeal within 180 days of the date on Northstar’s denial notice. Include: (1) an appeal letter identifying the claim and asking Northstar to reprocess the emergency services at in-network cost sharing under the No Surprises Act; explain that the emergency is judged by what a reasonable person would think from your symptoms at the time, not just the final diagnosis; (2) the ED triage record, especially acuity level, presenting symptoms and vital signs, plus relevant ED records; (3) the EOB, denial notice and itemized bill. Ask the hospital for the triage sheet if you don’t have it. If someone else files for you, include Northstar’s authorized-representative form. The key difference in successful appeals was submitting clinical evidence of an emergency along with the NSA argument. An appeal citing the Act without triage or other clinical documentation was denied. If Northstar upholds the appeal, the notice says you may request external review.
+Submit a first-level appeal within 180 days of the denial notice. Include: (1) an appeal letter identifying the claim and asking Northstar to reprocess the ER services at in-network cost sharing under the No Surprises Act; explain that your symptoms reasonably seemed to require immediate care under the prudent-layperson standard, regardless of the final diagnosis; (2) the ED triage record showing your presenting complaint, acuity/ESI level, and vital signs; (3) the denial notice and EOB; and (4) the itemized bill. The triage record is the key: Northstar appeals with both the Act argument and clinical triage evidence were approved, while an appeal citing the Act without clinical documentation was denied. If someone else files for you, include Northstar’s authorized-representative form.
 
-Supporting cases: CASE-NS-ER-01, CASE-NS-ER-02, CASE-NS-ER-03
-Sources: cases/CASE-NS-ER-01/appeal_summary.md, cases/CASE-NS-ER-01/outcome.md, cases/CASE-NS-ER-02/appeal_summary.md, cases/CASE-NS-ER-02/outcome.md, cases/CASE-NS-ER-03/outcome.md, reference/appeal_rules.md, reference/no_surprises_act_summary.md
+Supporting cases: CASE-NS-ER-01, CASE-NS-ER-02, CASE-NS-ER-03, CASE-NS-LIVE-01
+Sources: cases/CASE-NS-ER-01/appeal_summary.md, cases/CASE-NS-ER-01/outcome.md, cases/CASE-NS-ER-02/outcome.md, cases/CASE-NS-ER-03/outcome.md, cases/CASE-NS-LIVE-01/appeal_summary.md, cases/CASE-NS-LIVE-01/outcome.md, reference/appeal_rules.md, reference/no_surprises_act_summary.md
 
 ## S2
 **Q:** Bluepeak denied my brain MRI from August because there was no prior authorization. My doctor says they'll write a letter — is that enough?
@@ -19,10 +19,10 @@ Sources: cases/CASE-NS-ER-01/appeal_summary.md, cases/CASE-NS-ER-01/outcome.md, 
 
 **Answer:**
 
-Probably not. Because your MRI was in August—after Bluepeak’s July 1, 2026 rule change—a physician letter alone is no longer enough for a no-prior-authorization denial. Ask your ordering doctor’s office to request a peer-to-peer review with a Bluepeak medical director through the P2P line, within 14 calendar days of the retro-authorization denial. File your internal appeal within 180 days of the denial notice, and include the letter and supporting clinic notes. If the 14-day period may have passed, have the office contact Bluepeak promptly to ask what options remain. In a similar August MRI case, the letter-only attempt was denied, but the appeal succeeded after the doctor completed peer-to-peer review. Before July, letters alone had worked; that is the key difference.
+Probably not. Because your MRI was in August 2026, Bluepeak’s rule effective July 1 applies: a physician letter alone is no longer enough for retro-authorization. Ask the ordering physician’s office to request a peer-to-peer review with a Bluepeak medical director within 14 calendar days of the retro-authorization denial. You can also file an internal appeal within 180 days of the denial notice; check the notice for the exact deadline. In a similar August MRI case, the letter-only attempt was denied, but retro-authorization was approved after the doctor completed peer-to-peer review (CASE-BP-PA-03). A letter alone worked in earlier, pre-July cases, but that is the key difference and those older outcomes don’t apply to an August service.
 
 Supporting cases: CASE-BP-PA-01, CASE-BP-PA-03
-Sources: cases/CASE-BP-PA-01/outcome.md, cases/CASE-BP-PA-03/appeal_summary.md, cases/CASE-BP-PA-03/outcome.md, payer_policies/bluepeak_prior_auth_bulletin_2026-07.md
+Sources: cases/CASE-BP-PA-01/outcome.md, cases/CASE-BP-PA-03/outcome.md, payer_policies/bluepeak_prior_auth_bulletin_2026-07.md, reference/appeal_rules.md
 
 ## S3
 **Q:** Harbor Ridge Medical Center billed me and my EOB says CO-18 duplicate claim. Should I file an appeal?
@@ -31,7 +31,7 @@ Sources: cases/CASE-BP-PA-01/outcome.md, cases/CASE-BP-PA-03/appeal_summary.md, 
 
 **Answer:**
 
-Usually, no—don’t file an appeal for CO-18. It means the claim was treated as a duplicate, which is generally a provider billing correction issue, not a coverage denial. Call Harbor Ridge’s billing office and ask them to void or correct the duplicate claim and remove the bill. You can also ask your insurer to confirm that the original claim was processed. In similar Harbor Ridge cases, asking the provider to correct the claim cleared the balance; an appeal was dismissed and only delayed resolution. Check the EOB’s patient-responsibility amount, too: an EOB is not itself a bill. If Harbor Ridge won’t correct the claim or the insurer says the claim was not actually a duplicate, contact the insurer again for next steps.
+Probably not. CO-18 means the claim was treated as an exact duplicate, which is generally a provider billing correction—not a coverage denial. Call Harbor Ridge’s billing office and ask them to check the original claim, void or correct the duplicate, and remove or pause the bill while they fix it. Ask for confirmation when your balance is corrected. In the matching Harbor Ridge case, the provider corrected the duplicate and withdrew the bill without an appeal. In another, the member appealed on medical-necessity grounds; the plan dismissed it, and the provider correction eventually resolved the bill. If Harbor Ridge won’t correct it, or your EOB shows you owe money after the correction, contact your insurer to clarify the claim before deciding whether an appeal is appropriate.
 
 Supporting cases: CASE-HR-DUP-01, CASE-HR-DUP-02
 Sources: cases/CASE-HR-DUP-01/call_note.md, cases/CASE-HR-DUP-01/eob.md, cases/CASE-HR-DUP-01/outcome.md, cases/CASE-HR-DUP-02/outcome.md, reference/appeal_rules.md, reference/carc_codes.md
@@ -43,7 +43,7 @@ Sources: cases/CASE-HR-DUP-01/call_note.md, cases/CASE-HR-DUP-01/eob.md, cases/C
 
 **Answer:**
 
-Possibly, but if the denial notice was almost seven months ago, you’re likely past Northstar’s 180-day internal appeal deadline. Check the date printed on the denial notice—not the service date—and submit immediately if you are still within 180 days. If the deadline passed, ask Northstar to accept a late appeal based on documented good cause (for example, hospitalization) and include proof. Northstar rejected a similar appeal filed after 180 days without reviewing its NSA argument or strong triage record; the deciding issue was lateness, not the merits. Your NSA argument and triage record are useful if the appeal is accepted: timely appeals with both were approved. If Northstar denies an exception, ask for the decision in writing and check the appeal rights stated in your notice.
+Possibly, but nearly seven months is likely beyond Northstar’s 180-day internal appeal deadline, which runs from the date on the denial notice—not the service date. File immediately and ask Northstar to accept the late appeal for documented good cause; explain the delay and include any supporting proof, such as hospitalization. Your triage record and No Surprises Act argument help on the merits, but they do not by themselves fix a missed deadline. In a similar Northstar case, the appeal was rejected without merits review after the 180-day window; the plan’s representative said late appeals require documented good cause. By contrast, the same NSA-plus-triage package won when filed on time. Check the exact notice date and appeal instructions, and ask Northstar how to submit a good-cause request.
 
 Supporting cases: CASE-NS-ER-01, CASE-NS-ER-02, CASE-NS-LATE-01
 Sources: cases/CASE-NS-ER-01/outcome.md, cases/CASE-NS-ER-02/outcome.md, cases/CASE-NS-LATE-01/call_note.md, cases/CASE-NS-LATE-01/denial_letter.md, cases/CASE-NS-LATE-01/outcome.md, reference/appeal_rules.md
@@ -55,7 +55,9 @@ Sources: cases/CASE-NS-ER-01/outcome.md, cases/CASE-NS-ER-02/outcome.md, cases/C
 
 **Answer:**
 
-Yes. After Northstar’s final internal denial, you can request an external review by an Independent Review Organization (IRO). The review is usually due within four months of the final denial, so check the denial letter and file promptly. Explain that emergency coverage should be judged by the symptoms a reasonable person would consider urgent—not only the final diagnosis—and ask for in-network cost sharing under the No Surprises Act. Include the ED triage record, acuity level, vitals, and chief complaint; add any other records showing why you sought immediate care. A Northstar case was overturned at IRO review even though the internal appeal relied only on the Act. By contrast, citing the Act without clinical evidence lost at internal appeal; triage documentation helped win other cases. These are fictional case examples, not a guarantee.
+Yes. After Northstar’s final internal denial, you can request an external review by an Independent Review Organization (IRO). The summary says this is usually due within 4 months, but check your denial letter for the exact deadline and filing instructions, and submit promptly.
+
+Argue that emergency care at an out-of-network ER should receive in-network cost sharing under the No Surprises Act. Emergency status is judged by what a reasonable person would think from the symptoms at the time—not just the final diagnosis. Include the final denial, EOB, and especially the ER triage/ED record showing your symptoms, acuity, and vital signs. If you didn’t submit that evidence internally, request it from the hospital and include it now. Northstar’s IRO overturned a denial based on the emergency presentation, while an internal appeal with only an NSA citation was initially rejected for lack of emergency evidence.
 
 Supporting cases: CASE-NS-ER-01, CASE-NS-ER-02, CASE-NS-ER-03, CASE-NS-IRO-01
 Sources: cases/CASE-NS-ER-01/outcome.md, cases/CASE-NS-ER-02/outcome.md, cases/CASE-NS-ER-03/outcome.md, cases/CASE-NS-IRO-01/outcome.md, reference/appeal_rules.md, reference/no_surprises_act_summary.md
@@ -67,7 +69,11 @@ Sources: cases/CASE-NS-ER-01/outcome.md, cases/CASE-NS-ER-02/outcome.md, cases/C
 
 **Answer:**
 
-Ask your doctor to write a specific medical-necessity letter—not just say the MRI was necessary. It should identify the exact criterion in Bluepeak policy BP-CP-0412 and explain how your documented findings meet it. The policy covers brain MRI for: known/suspected tumor staging or follow-up; headache with a red flag (thunderclap onset, new headache with an abnormal neurologic exam, or new headache after age 50/immunocompromised); unexplained focal neurologic deficit; or new-onset seizure. The letter should describe your symptoms, exam findings, relevant history, and why MRI was appropriate, then attach the clinic note or other records supporting that criterion. The strongest example won by citing criterion 2(b) and attaching a note documenting papilledema; a generic headache letter without policy criteria was denied. Your doctor should only cite criteria supported by your actual records.
+Ask your doctor to describe the facts from your record and name the exact Bluepeak Clinical Policy BP-CP-0412 criterion they meet—not just say “medically necessary.” For brain MRI, qualifying criteria include: known intracranial tumor needing staging/follow-up; headache with a red flag (thunderclap, new headache with abnormal neurologic exam, or new headache after age 50 / while immunocompromised); unexplained focal neurologic deficit; or new-onset seizure.
+
+Suggested wording: “The MRI was medically necessary because [specific clinical facts]. This meets BP-CP-0412 criterion [number/subsection], specifically [how the documented findings satisfy it]. The findings and examination are documented in the attached [dated clinic note/test results]. The MRI was needed to [clinical purpose].”
+
+Have the doctor attach the relevant clinical note and exam/results, and only claim criteria supported by your records. A generic headache/medical-necessity letter failed; a letter citing criterion 2(b) with a note documenting papilledema won.
 
 Supporting cases: CASE-BP-MN-01, CASE-BP-MN-02
 Sources: cases/CASE-BP-MN-01/appeal_summary.md, cases/CASE-BP-MN-01/outcome.md, cases/CASE-BP-MN-02/outcome.md, payer_policies/bluepeak_clinical_policy_MRI.md
@@ -79,7 +85,7 @@ Sources: cases/CASE-BP-MN-01/appeal_summary.md, cases/CASE-BP-MN-01/outcome.md, 
 
 **Answer:**
 
-Probably not on the basis of the No Surprises Act. Your Metro Rapid EMS bill is for ground ambulance service; the Act’s out-of-network protections exclude ground ambulance (including codes A0427 and A0425). In a prior Metro Rapid EMS case, an appeal relying on the Act was denied for that reason. Instead, check your plan’s emergency-transport benefit and whether your state has a ground-ambulance balance-billing protection. You can also ask the EMS provider about a discount or payment plan. If you appeal, focus on the plan’s benefit terms or applicable state protections—not the No Surprises Act.
+Probably not. Metro Rapid EMS provided ground ambulance service, and the No Surprises Act’s out-of-network protections do not cover ground ambulances—even when the transport was an emergency. In the Metro Rapid EMS case, an appeal relying on the Act was denied; the deciding difference is that the successful NSA cases involved emergency-room care, not ground ambulance transport. Instead, check your plan’s emergency-transport benefit and ask the insurer to explain why it denied or paid $0 under that benefit. You can also check whether your state has a ground-ambulance balance-billing law, and ask Metro Rapid EMS about a discount or payment plan. If you appeal, focus on the plan language or applicable state protection rather than relying on the NSA alone.
 
-Supporting cases: CASE-MR-AMB-01
-Sources: cases/CASE-MR-AMB-01/outcome.md, reference/no_surprises_act_summary.md
+Supporting cases: CASE-MR-AMB-01, CASE-NS-ER-01
+Sources: cases/CASE-MR-AMB-01/outcome.md, reference/carc_codes.md, reference/no_surprises_act_summary.md
