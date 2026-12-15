@@ -1,0 +1,84 @@
+Rules: NEVER read, cat, or print .env. Never echo API keys. Fake data only.
+
+This repo is our Agentic AI Hackathon 2.0 submission (Track 7, healthcare admin): a medical-bill advocate agent with Cognee memory. Cognee is installed in ../.venv (use ../.venv/bin/python). .env and .gitignore already exist.
+
+First small step only:
+1. Create memory_app.py skeleton with  and  commands using cognee.remember / cognee.recall (dataset claims), reading files from data/.
+2. Create an empty data/ folder with a .gitkeep.
+3. Commit, then run   branch       main
+  checkpoints  0
+
+No checkpoints found on this branch.
+Checkpoints appear here after you commit agent work. Run `entire checkpoint list --pending` to see what the next checkpoint will contain. and show me the checkpoint.
+
+---
+
+<pasted_content id="1ce1">
+Let me start by explaining what this app is.
+
+[What we're building]
+An agent that helps patients fight health insurance denials by using "collective memory" learned from many past cases, so they can submit a winning appeal on the first try.
+One-liner: A patient faces this once. The agent has seen it a thousand times.
+- Users: patients who got a denied claim, or family members handling it for them. Each user's case outcome (with patient info removed) is added to the collective memory, so the next user starts with the arguments that actually win.
+- Memory (Cognee) has two layers:
+  1) Collective memory: relationships learned across all cases — "payer/provider → denial code → winning argument & required documents → outcome". No patient info.
+  2) My-case memory: per-user isolated personal info (my plan, my bills, documents submitted, case status). We'll build this in the next step.
+
+[Rules]
+- NEVER read or print .env.
+- Fake data only. All payers, providers, and patients are fictional (no real names).
+- But use real industry-standard codes so it looks realistic: CARC denial codes (CO-242 non-network provider, CO-197 precertification/authorization absent, CO-50 not medically necessary, CO-18 exact duplicate claim, CO-29 timely filing expired), CPT/HCPCS (99285 highest-level ER visit, 70553 brain MRI, A0427 emergency ambulance).
+- Mark regulation summaries as "fictional summary, not legal advice".
+- First, add .claude/worktrees/ to .gitignore.
+
+[This step] Create fake data for the collective memory, and test that memory works correctly after a restart.
+
+1. Entities (fictional)
+   - Payers: "Northstar Health Plan", "Bluepeak Insurance"
+   - Providers: "Harbor Ridge Medical Center", "Valley Crest Hospital"
+   - Ambulance company: "Metro Rapid EMS"
+   - Patients (users): tokens PT-1001 to PT-1015 only
+
+2. Create three kinds of data (imitate real document formats):
+   A) data/cases/<case_id>/ : 12–15 past cases from different patient users. Each case has 2–4 of these files:
+      - eob.md (table: claim number, date of service, CPT/HCPCS, billed, allowed, patient responsibility, CARC code)
+      - denial_letter.md (payer denial notice: reason, appeal deadline)
+      - appeal_summary.md (arguments used, documents submitted, level: 1st internal / 2nd internal / external review IRO)
+      - outcome.md (result: approved / partial / denied, date, decision reason)
+      - call_note.md (notes from the patient or family's calls with the payer or provider)
+   B) data/payer_policies/ : payer policy documents
+      - bluepeak_prior_auth_bulletin_2026-07.md (from July, retro-authorization handling changes)
+      - bluepeak_clinical_policy_MRI.md (includes a clinical policy number, e.g. BP-CP-0412)
+   C) data/reference/ : regulations and guides (marked as fictional summary)
+      - no_surprises_act_summary.md (emergency care is protected even out-of-network; ground ambulance is NOT covered)
+      - appeal_rules.md (internal appeal within 180 days of the denial notice, then external review)
+      - carc_codes.md (table of the codes above)
+
+3. The cases must include these 7 scenarios (write a case-ID-to-scenario map in data/SCENARIOS.md):
+   S1. Northstar, out-of-network ER (CO-242), 3 cases: "NSA citation + triage (emergency evidence) record" both → 2 approved / NSA only → 1 denied (reason: "insufficient evidence of emergency")
+   S2. Bluepeak, missing prior auth (CO-197) MRI: 2 cases before July approved with a physician letter for retro-auth. 1 case after the July bulletin: physician letter only → denied, then approved after requesting a peer-to-peer review as the bulletin requires.
+   S3. Harbor Ridge duplicate claim (CO-18), 2 cases: resolved by asking the provider for a corrected claim, not by appealing. The 1 case that filed an appeal just wasted time.
+   S4. 1 Northstar case: the argument was right but it was denied for missing the 180-day deadline. (State clearly in outcome.md that the argument was not the problem.)
+   S5. 1 Northstar out-of-network ER case: internal appeal denied, then approved at external review (IRO) with NSA alone.
+   S6. Bluepeak medical necessity (CO-50) MRI: approved with a physician letter citing clinical policy BP-CP-0412 criteria. 1 case without the citation → denied.
+   S7. Metro Rapid EMS ground ambulance (A0427) out-of-network: appealed citing NSA → denied (NSA does not apply to ground ambulance).
+
+4. Load the collective memory into separate datasets:
+   - "playbook": data/cases/ (replace patient tokens with PATIENT)
+   - "payer_policies": data/payer_policies/
+   - "reference": data/reference/
+   Update memory_app.py remember to match this structure. Start by loading only S1, S2, S3, S7 cases and confirm recall works, then add the rest.
+
+5. Create test questions in eval/questions.md: one question per scenario + key points of the expected answer. Write questions in a patient's voice.
+   e.g. S1: "Northstar denied my ER bill as out-of-network. What do I need to submit to win my first appeal?" → "NSA citation + triage record, both; supporting case IDs"
+        S7: "My ambulance bill (Metro Rapid EMS) came back out-of-network. Should I appeal using the NSA?" → "No — NSA doesn't cover ground ambulance; need a different argument"
+   Then add an eval command that runs recall for every question in a fresh process and prints the results.
+
+6. Run eval in a fresh process (restart state) and show the results. For wrong answers, note the likely cause (just list them — don't fix everything now).
+
+7. Commit.
+</pasted_content id="1ce1">
+
+---
+
+인터넷 끊겼다. 이어서 다시 해
