@@ -1,0 +1,13 @@
+# Snyk (https://snyk.io) policy file, patches or ignores known vulnerabilities.
+version: v1.25.1
+ignore: {}
+patch: {}
+exclude:
+  global:
+    - .env
+    - .venv/**
+    - .cognee_system/**
+    - .data_storage/**
+    - out/**
+    - .claude/**
+    - __pycache__/**

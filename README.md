@@ -44,7 +44,7 @@ All verified working on 2026-12-15:
 - **Visible memory:** `graph` exports Cognee's interactive graph view of a dataset to HTML.
 - **Privacy:** per-patient datasets, plus `scrub()` and `assert_anonymous()` before every collective write. The guard did block a claim number in testing. `.env` is gitignored and never read by us.
 - **Grounding and evaluation:** citations checked against retrieved context, a memory vs no-memory baseline, and a 7-scenario eval set.
-- **Security scan:** Snyk dependency scan run and results documented (see Security). Snyk Code isn't enabled for the org.
+- **Security scan:** Snyk dependency scan and Snyk Code scan (0 code issues). Results are in the Security section.
 
 ## Security
 **Scanned (2026-12-15, Snyk CLI 1.1309.1):**
@@ -52,7 +52,7 @@ All verified working on 2026-12-15:
   - **No fixed version exists yet** for any high/critical issue (Snyk `fixedIn` is empty). `cognee`, `orjson` and `litellm` are already the latest on PyPI, so we pinned versions and are tracking these issues.
   - Our exposure (our assessment): the app is a local CLI. It runs no web server (gunicorn, litellm proxy) and processes only our own fictional files plus responses from the configured LLM provider.
   - One medium issue has an upgrade path (`gunicorn` → 27.0.0). It's out of scope; we fixed only high/critical.
-- `snyk code test`: **not run**. Snyk Code isn't enabled for the Snyk org (`SNYK-CODE-0005`).
+- `snyk code test` (static analysis): **0 issues**. It analyzed our 2 Python source files (`memory_app.py`, `agent.py`). `.snyk` excludes `.env`, `.venv/`, `.cognee_system/`, `.data_storage/`, `out/`, `.claude/` and `__pycache__/`, so those are never uploaded.
 
 **Privacy measures in the code:**
 - No patient tokens in shared memory. Collective datasets receive only anonymized text: `PT-####` → `PATIENT`, and claim numbers and member IDs are scrubbed.
