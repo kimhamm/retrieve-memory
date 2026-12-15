@@ -1,0 +1,15 @@
+<pasted_content id="1ce1">
+Excellent. Now let's make it submittable first, then add bonus items if time allows. Deadline 3:30 PM.
+
+1. Re-run eval in a fresh process so eval/last_run.md reflects the current memory (including CASE-NS-LIVE-01). Commit.
+
+2. Write README.md as the project summary. Use these sections, filled with our REAL results (keep it about one screen):
+   Problem / Track 7 + Users (patients & families; early users free, opt-in anonymized outcome sharing) / Data sources & Cognee datasets (table: playbook, payer_policies, reference, patient_<id>) / How the agent uses memory at runtime (handle → recall → action + deadline + letter + checklist → restart recognizes open case → outcome adds anonymized case) / Load-bearing (--no-memory baseline difference) / How we used Entire (decision checkpoint 01M9XPMXZXKM9XYPQ3MAK167K0: per-dataset answers + session-cache contamination → one merged answer with verified citations) / Bonus criteria implemented / Known limitations (isolation is code-level; feedback via playbook, not add_feedback) / How to run. Note: all data fictional, not legal advice.
+   Commit.
+
+3. Merge this worktree branch into main (fast-forward or normal merge, keep history), and make sure .claude/worktrees/ is NOT committed.
+
+4. I authorize pushing this repo: push main to origin, then confirm checkpoints were uploaded (entire status / entire checkpoint list on main). Before pushing, run `entire checkpoint explain 01M9XPMXZXKM9XYPQ3MAK167K0 --full` and check the transcript has no secrets or .env contents; tell me if anything looks sensitive.
+
+5. Show me: the GitHub URL, the list of checkpoints on main, and anything that failed.
+</pasted_content id="1ce1">
