@@ -4,3 +4,5 @@ __pycache__/
 .cognee_system/
 .data_storage/
 .claude/worktrees/
+# generated graph views embed local file paths
+out/graph_*.html

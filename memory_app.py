@@ -10,6 +10,7 @@ Usage:
     python memory_app.py recall "question"
     python memory_app.py eval [--out eval/last_run.md]
     python memory_app.py why "question"   # from dev_decisions (Entire checkpoint summaries)
+    python memory_app.py graph [--dataset playbook] [--query "..."]   # -> out/graph_<dataset>.html
     python memory_app.py handle PT-2001 [--no-memory]
     python memory_app.py outcome PT-2001 approved --note "..."
 """
@@ -222,6 +223,20 @@ async def run_eval(out: Path | None) -> None:
         print(f"Saved to {out}")
 
 
+# ---------------------------------------------------------------- graph view
+async def graph(dataset: str, query: str | None, full: bool) -> Path:
+    """Export Cognee's interactive graph view for one dataset to a self-contained HTML file."""
+    out = ROOT / "out" / f"graph_{dataset}.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    from cognee.api.v1.visualize.visualize import visualize_graph
+
+    await visualize_graph(
+        str(out), dataset=dataset, full=full and not query, query=query, include_session_events=False
+    )
+    print(f"Wrote {out}\nOpen it for the demo:  open {out.relative_to(ROOT)}")
+    return out
+
+
 # ---------------------------------------------------------------- CLI
 def main() -> None:
     parser = argparse.ArgumentParser(description="Medical-bill advocate collective memory (Cognee)")
@@ -238,6 +253,11 @@ def main() -> None:
 
     p_rec = sub.add_parser("recall", help="ask the collective memory")
     p_rec.add_argument("question")
+
+    p_graph = sub.add_parser("graph", help="export Cognee graph view to out/graph_<dataset>.html")
+    p_graph.add_argument("--dataset", default=PLAYBOOK)
+    p_graph.add_argument("--query", help="show only the subgraph around this query")
+    p_graph.add_argument("--subgraph", action="store_true", help="bounded subgraph instead of full graph")
 
     p_eval = sub.add_parser("eval", help="run recall for every question in eval/questions.md")
     p_eval.add_argument("--out", type=Path, help="also write results to this markdown file")
@@ -263,6 +283,8 @@ def main() -> None:
     elif args.command == "remember":
         only = set(args.only.split(",")) if args.only else None
         asyncio.run(remember(args.reset, only, args.cases_only, args.dev_only))
+    elif args.command == "graph":
+        asyncio.run(graph(args.dataset, args.query, not args.subgraph))
     elif args.command == "why":
         print(asyncio.run(why(args.question)))
     elif args.command == "recall":
