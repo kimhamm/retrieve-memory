@@ -159,7 +159,7 @@ if ss.f < 0:
     with left:
         with st.container(border=True):
             st.markdown("**① Progress**")
-            st.caption("Press ▶ Submit claim: two Northstar ER denials arrive one after another.")
+            st.caption("Press ▶ Submit claim: two Northstar ER denials from the same hospital, one after another.")
             st.caption(demo_flow.wins_line(ROOT))
         with st.container(border=True, height=430):
             st.markdown("**② Agent activity**")
@@ -173,11 +173,13 @@ else:
         with st.container(border=True):
             st.markdown(f"**① {demo_flow.REQ_TITLE[step['req']]}**")
             st.progress((req_frames.index(ss.f) + 1) / len(req_frames))
-            st.markdown(demo_flow.chips_html(steps, si), unsafe_allow_html=True)
+            st.markdown(demo_flow.chips_html(steps, si) + demo_flow.counters_html(steps, si, n),
+                        unsafe_allow_html=True)
             st.caption(demo_flow.wins_line(ROOT))
         with st.container(border=True, height=430):
             _, cur = demo_flow.revealed(steps, si, n)
-            st.markdown(demo_flow.activity_html(step, cur), unsafe_allow_html=True)
+            st.markdown(demo_flow.activity_html(step, cur, demo_flow.asks_before(steps, si)),
+                        unsafe_allow_html=True)
     right.markdown(demo_flow.memory_html(steps, si, n), unsafe_allow_html=True)
 
 if ss.playing:
