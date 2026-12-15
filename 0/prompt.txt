@@ -1,0 +1,52 @@
+<pasted_content id="1ce1">
+Great work. Next step: build the actual agent loop. Keep the same rules (never read/print .env, fake data only).
+
+Goal: a patient brings a NEW denial. The agent combines (a) that patient's own case memory and (b) the collective memory, then writes a first appeal (or tells them not to appeal) that is built to win — citing the past cases it learned from.
+
+1. Fix the recall issues first (and note the decision in your commit message, this is our Entire "decision" story):
+   - Merge the per-dataset answers into ONE answer. Search playbook + payer_policies + reference together (or route sensibly) and drop "context doesn't say" noise.
+   - Always cite supporting case IDs and source files. Try include_references=True and/or a custom system prompt that requires "Supporting cases: <IDs>".
+   - Commit this fix on its own.
+
+2. My-case memory (per-user isolation):
+   - A separate dataset per patient, e.g. "patient_PT-2001". It stores that patient's plan, bills, letters, dates, and what they've submitted.
+   - Collective memory never receives patient identifiers. A patient's query must never see another patient's dataset.
+
+3. New demo patient PT-2001 (fictional), with an inbox folder demo/PT-2001/:
+   - eob.md + denial_letter.md: Northstar denied an out-of-network ER visit (CO-242, CPT 99285) at Valley Crest Hospital, $2,340. Include the denial notice date so the 180-day deadline can be computed.
+   - The patient has NOT mentioned a triage record.
+
+4. Agent command: `python memory_app.py handle PT-2001`
+   - Ingest the inbox into the patient's dataset.
+   - Recall from the patient's dataset + collective memory.
+   - Decide the action: appeal / ask provider for corrected claim / don't use NSA, etc.
+   - Compute the appeal deadline from the denial date (today = 2026-12-15).
+   - Write out/PT-2001/appeal_letter.md (a real, ready-to-edit letter) and out/PT-2001/checklist.md (documents still needed, e.g. "request the triage record from Valley Crest"). Each must list "Supporting cases: <IDs>".
+   - Print a short summary for the patient.
+
+5. Feedback loop: `python memory_app.py outcome PT-2001 approved --note "<what worked>"`
+   - Save the outcome to the patient's dataset, and add an anonymized case (no patient token) to the playbook.
+   - Use Cognee improve (or an equivalent feedback step) so the collective memory gets better.
+
+6. Baseline for comparison: `python memory_app.py handle PT-2001 --no-memory` writes a generic appeal with the LLM only (no Cognee). Save it to out/PT-2001/appeal_letter_no_memory.md. We'll show the difference in the demo.
+
+7. Prove it in a FRESH process: run handle, then restart and run it again; the second run must recognize the existing case (e.g. "you already have an open case; still missing triage record").
+
+8. Commit after each working piece (small commits). Don't push yet. Show me the outputs and `entire checkpoint list`.
+</pasted_content id="1ce1">
+
+---
+
+네트워크가 끊겼다. 다시해줘
+
+---
+
+네트워크가 끊겼다. 다시해줘
+
+---
+
+네트워크가 끊겼다. 다시해줘
+
+---
+
+네트워크가 끊겼다. 다시해줘
