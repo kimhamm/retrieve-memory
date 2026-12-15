@@ -9,6 +9,7 @@ Usage:
     python memory_app.py remember [--reset] [--only S1,S2] [--cases-only]
     python memory_app.py recall "question"
     python memory_app.py eval [--out eval/last_run.md]
+    python memory_app.py why "question"   # from dev_decisions (Entire checkpoint summaries)
     python memory_app.py handle PT-2001 [--no-memory]
     python memory_app.py outcome PT-2001 approved --note "..."
 """
@@ -42,6 +43,7 @@ cognee.config.data_root_directory(str(ROOT / ".data_storage"))
 
 PLAYBOOK, POLICIES, REFERENCE = "playbook", "payer_policies", "reference"
 ALL_DATASETS = [PLAYBOOK, POLICIES, REFERENCE]
+DEV = "dev_decisions"  # how the app was built (from Entire checkpoints); never mixed into patient answers
 PATIENT_TOKEN = re.compile(r"\bPT-\d{4}\b")
 
 
@@ -74,15 +76,22 @@ def folder_documents(folder: str) -> list[DataItem]:
     ]
 
 
-async def remember(reset: bool, only: set[str] | None, cases_only: bool) -> None:
+async def remember(reset: bool, only: set[str] | None, cases_only: bool, dev_only: bool = False) -> None:
     if reset:
         print("Resetting Cognee memory...")
         await cognee.prune.prune_data()
         await cognee.prune.prune_system(metadata=True)
 
-    jobs = [(PLAYBOOK, case_documents(only))]
-    if not cases_only:
-        jobs += [(POLICIES, folder_documents("payer_policies")), (REFERENCE, folder_documents("reference"))]
+    if dev_only:
+        jobs = [(DEV, folder_documents("dev_decisions"))]
+    else:
+        jobs = [(PLAYBOOK, case_documents(only))]
+    if not cases_only and not dev_only:
+        jobs += [
+            (POLICIES, folder_documents("payer_policies")),
+            (REFERENCE, folder_documents("reference")),
+            (DEV, folder_documents("dev_decisions")),
+        ]
 
     for dataset, docs in jobs:
         if not docs:
@@ -157,6 +166,35 @@ async def recall(question: str) -> str:
     return render(await ask(question))
 
 
+# ---------------------------------------------------------------- why (the app explains its own development)
+CHECKPOINT_ID = re.compile(r"\b01[0-9A-Z]{24}\b")
+
+WHY_PROMPT = """You explain how and why this medical-bill advocate app was built, using ONLY the
+development decision records in the context (summaries of Entire checkpoints).
+Answer in under 150 words: what was tried, what went wrong, what was changed, and why.
+checkpoints: the Entire checkpoint IDs (26-char IDs starting with 01) of the decisions you used.
+sources: the <!-- file: ... --> paths you relied on."""
+
+
+class WhyAnswer(BaseModel):
+    answer: str
+    checkpoints: list[str] = Field(default_factory=list)
+    sources: list[str] = Field(default_factory=list)
+
+
+async def why(question: str) -> str:
+    body = (await gather_context(question, [DEV]))[DEV]  # dev_decisions ONLY
+    w = await LLMGateway.acreate_structured_output(
+        text_input=f"Question: {question}\n\nContext:\n{body}", system_prompt=WHY_PROMPT, response_model=WhyAnswer
+    )
+    cps = sorted({c for c in w.checkpoints if c in set(CHECKPOINT_ID.findall(body))})
+    srcs = sorted({s for s in w.sources if s in set(SOURCE_FILE.findall(body))})
+    return (
+        f"{w.answer}\n\nEntire checkpoints: {', '.join(cps) or 'none'}\n"
+        f"Sources: {', '.join(srcs) or 'none'}\n(see: entire checkpoint explain <id>)"
+    )
+
+
 def load_questions() -> list[dict]:
     """Parse eval/questions.md blocks: '## S1 ...', '**Q:** ...', '**Expected:** ...'."""
     blocks = re.split(r"^## ", QUESTIONS.read_text(), flags=re.M)[1:]
@@ -193,6 +231,10 @@ def main() -> None:
     p_rem.add_argument("--reset", action="store_true", help="wipe Cognee memory first")
     p_rem.add_argument("--only", help="comma-separated scenarios to load from cases, e.g. S1,S2")
     p_rem.add_argument("--cases-only", action="store_true", help="load only playbook cases")
+    p_rem.add_argument("--dev-only", action="store_true", help="load only data/dev_decisions -> dev_decisions")
+
+    p_why = sub.add_parser("why", help="ask how/why the app was built (dev_decisions only)")
+    p_why.add_argument("question")
 
     p_rec = sub.add_parser("recall", help="ask the collective memory")
     p_rec.add_argument("question")
@@ -220,7 +262,9 @@ def main() -> None:
             asyncio.run(agent.outcome(args.patient, args.result, args.note))
     elif args.command == "remember":
         only = set(args.only.split(",")) if args.only else None
-        asyncio.run(remember(args.reset, only, args.cases_only))
+        asyncio.run(remember(args.reset, only, args.cases_only, args.dev_only))
+    elif args.command == "why":
+        print(asyncio.run(why(args.question)))
     elif args.command == "recall":
         print(asyncio.run(recall(args.question)))
     else:
