@@ -136,8 +136,9 @@ st.caption("Fictional data · Not legal advice")
 pid = st.sidebar.text_input("Patient token", "PT-2001")
 st.sidebar.caption(f"Inbox: demo/{pid}/ · Output: out/{pid}/")
 
-tab_new, tab_day7, tab_outcome, tab_why, tab_graph = st.tabs(
-    ["New denial", "Day 7: patient comes back (app restarted)", "Report outcome", "Why? (Entire)", "Memory graph"]
+tab_live, tab_new, tab_day7, tab_outcome, tab_why, tab_graph = st.tabs(
+    ["🧠 Live memory", "PT-2001 live run", "Day 7: patient comes back (app restarted)", "Report outcome",
+     "Why? (Entire)", "Memory graph"]
 )
 
 KEY_DECISIONS = [  # static, so the tab is useful before any click (summaries in data/dev_decisions/)
@@ -158,6 +159,95 @@ window.addEventListener('load', function () {
   });
 });
 </script>"""
+
+# ---- Live memory (replay of out/sim/events.json)
+ICON = {"ingest": "📥", "recall": "🔎", "letter": "✉️", "decision": "⚖️", "learn": "🧠"}
+CARD_CSS = {
+    "plain": "border:1px solid rgba(128,128,128,.35);",
+    "new": "border:2px solid #f5b301;background:rgba(245,179,1,.14);",
+    "recalled": "border:2px solid #3b82f6;background:rgba(59,130,246,.14);",
+}
+
+
+def card_html(label: str, state: str) -> str:
+    tag = {"new": "✨ NEW · ", "recalled": "← recalled · "}.get(state, "")
+    return (f"<div style='{CARD_CSS[state]}border-radius:8px;padding:6px 10px;margin:4px 0;font-size:0.92em'>"
+            f"<b>{tag}</b>{label}</div>")
+
+
+def memory_state(events: list[dict], base: dict, i: int):
+    """Replay events[:i] -> (shared cards, patient cards, card_id -> step added)."""
+    shared = dict(base)  # id -> label
+    patient, added_at = {}, {}
+    for e in events[:i]:
+        a = e.get("memory_card_added")
+        if a:
+            (shared if a["section"] == "shared" else patient)[a["id"]] = a["label"]
+            added_at[a["id"]] = e["step"]
+    return shared, patient, added_at
+
+
+with tab_live:
+    sim_p = ROOT / "out" / "sim" / "events.json"
+    if not sim_p.exists():
+        st.info("Run `python memory_app.py simulate --n 8` to create the replay (out/sim/events.json).")
+    else:
+        sim = json.loads(sim_p.read_text())
+        events, base, n = sim["events"], sim["base_cards"], sim["n"]
+        st.session_state.setdefault("ev_i", 0)
+        st.session_state.setdefault("auto", False)
+
+        b1, b2, b3, _ = st.columns([1, 1, 1, 3])
+        if b1.button("Next event ▶", type="primary", disabled=st.session_state.ev_i >= len(events)):
+            st.session_state.ev_i += 1
+        if b2.button("⏸ Pause" if st.session_state.auto else "Auto-play"):
+            st.session_state.auto = not st.session_state.auto
+        if b3.button("↺ Restart"):
+            st.session_state.ev_i, st.session_state.auto = 0, False
+        i = st.session_state.ev_i
+        st.caption("Replay of a real run. Insurer decisions simulated with rules from our scenarios.")
+
+        shared, patient, added_at = memory_state(events, base, i)
+        cur = events[i - 1] if i else None
+        recalled = set(cur["memory_card_ids_used"]) if cur else set()
+
+        left, right = st.columns([3, 2], gap="large")
+        with left:
+            st.markdown(f"**What happens** · event {i}/{len(events)}")
+            box = st.container(height=520)
+            with box:
+                if not i:
+                    st.write("Shared memory starts with rules and payer policies only. No past cases yet. Press **Next event ▶**.")
+                for e in events[:i]:
+                    latest = e is cur
+                    line = f"{ICON.get(e['type'], '•')} **{e['patient']}** · {e['type']}: {e['text']}"
+                    (st.success if latest and e["type"] == "learn" else st.info if latest else st.markdown)(line)
+                    if e["type"] in ("recall", "letter") and e["memory_card_ids_used"] and latest:
+                        for cid in e["memory_card_ids_used"]:
+                            st.markdown(f"&nbsp;&nbsp;&nbsp;Recalled ← {shared.get(cid, cid)}")
+                    if e["type"] == "decision":
+                        st.caption(f"Without memory: {e['result_no_memory'].upper()}: {e['reason_no_memory']}")
+        with right:
+            st.markdown("### Memory")
+            st.markdown("**🧠 Shared memory**")
+            learned = [k for k in shared if k not in base]
+            for k in learned[::-1] + list(base):  # newest learned first, then rules
+                state = ("new" if k in added_at and 0 <= i - added_at[k] <= 2 else
+                         "recalled" if k in recalled else "plain")
+                st.markdown(card_html(shared[k], state), unsafe_allow_html=True)
+            st.markdown("**👤 Patient memory**")
+            if not patient:
+                st.caption("(empty)")
+            for k, label in list(patient.items())[::-1]:
+                state = "new" if 0 <= i - added_at[k] <= 2 else "plain"
+                st.markdown(card_html(label, state), unsafe_allow_html=True)
+
+        last_dec = next((e for e in reversed(events[:i]) if e["type"] == "decision"), None)
+        wm = last_dec["wins_memory"] if last_dec else 0
+        wn = last_dec["wins_no_memory"] if last_dec else 0
+        st.markdown(f"### First-appeal wins: with memory {wm}/{n} · without {wn}/{n}")
+
+        st.session_state["_n_events"] = len(events)
 
 # ---- New denial
 with tab_new:
@@ -295,3 +385,14 @@ with tab_graph:
         html = html.replace("</body>", GRAPH_BOOT + "</body>", 1) if "</body>" in html else html + GRAPH_BOOT
         st.components.v1.html(html, height=700, scrolling=True)
         st.caption("Needs internet (d3 from CDN).")
+
+# ---- auto-play tick (at the end so every tab renders before the 2 s pause)
+if st.session_state.get("auto"):
+    import time
+
+    if st.session_state.ev_i < st.session_state.get("_n_events", 0):
+        time.sleep(2)
+        st.session_state.ev_i += 1
+        st.rerun()
+    else:
+        st.session_state.auto = False

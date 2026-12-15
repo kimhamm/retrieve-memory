@@ -28,6 +28,9 @@ Real codes, fictional data: CARC CO-242/197/50/18/29, CPT 99285, 70553, HCPCS A0
 4. **Restart:** a 2nd run in a new process prints *"You already have an open case … still missing: Valley Crest ED triage record; itemized bill"*. This comes from Cognee memory, not local files.
 5. **`outcome PT-2001 approved`** saves the outcome to the patient's dataset. It also adds an **anonymized** `CASE-NS-LIVE-01` to `playbook` and runs `cognee.improve`. The next user's ER question already cites it (`eval/last_run.md`, S1).
 
+## Live memory (simulation)
+`simulate --n 8` starts the shared memory with **rules and payer policies only, no past cases**. Then 8 fictional patients (PT-3001..3008) arrive in a fixed order. For each one: handle → **simulated insurer** → the anonymized outcome is added to `playbook`. The same 8 are also run without memory. It uses its own Cognee state (`.sim_state/`), so the PT-2001 demo memory is untouched. The ordered event log is in `out/sim/events.json`, and the UI replays it. Insurer rules come from our scenarios: Northstar out-of-network ER needs NSA + triage; Bluepeak after July needs peer-to-peer; CO-50 needs BP-CP-0412; CO-18 only via a corrected claim; NSA does not cover ground ambulance.
+
 ## Memory is load-bearing
 `handle PT-2001 --no-memory` (LLM only) writes a polite, generic letter. It never names the No Surprises Act, lists the ED records only as "if available", and has no deadline. That matches **CASE-NS-ER-03**: NSA alone was denied for *"insufficient evidence of emergency."* The memory version cites the NSA and the prudent-layperson standard, requires the triage record, and states the deadline. Compare `out/PT-2001/appeal_letter.md` with `appeal_letter_no_memory.md`.
 Eval: 7/7 scenarios answered correctly, each with cited cases (`eval/questions.md` → `eval/last_run.md`, run in a fresh process).
@@ -78,5 +81,6 @@ $PY memory_app.py handle PT-2001 --no-memory     # baseline
 $PY memory_app.py outcome PT-2001 approved --note "NSA + triage record won"
 $PY memory_app.py why "Why does the agent cite case IDs and give one merged answer?"
 $PY memory_app.py graph && open out/graph_playbook.html   # graph view (needs internet for d3)
-../.venv/bin/streamlit run app.py                          # demo UI: What we remembered, letter comparison, Day 7, outcome counter
+$PY memory_app.py simulate --n 8                          # live-memory run: 8 fictional patients, separate Cognee state
+../.venv/bin/streamlit run app.py                          # demo UI: Live memory replay first, then PT-2001 tabs
 ```

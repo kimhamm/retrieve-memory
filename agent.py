@@ -16,6 +16,7 @@ import json
 import os
 import re
 from datetime import date, datetime, timedelta
+from pathlib import Path
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -35,7 +36,9 @@ from memory_app import (
 
 TODAY = date.fromisoformat(os.environ.get("ADVOCATE_TODAY", "2026-12-15"))
 APPEAL_WINDOW_DAYS = 180
-INBOX, OUT = ROOT / "demo", ROOT / "out"
+INBOX = Path(os.environ.get("ADVOCATE_INBOX", ROOT / "demo"))
+OUT = Path(os.environ.get("ADVOCATE_OUT", ROOT / "out"))
+CASES_DIR = Path(os.environ.get("ADVOCATE_CASES", DATA / "cases"))  # where anonymized outcomes are written
 PATIENT_ID = re.compile(r"^PT-\d{4}$")
 PAYER_ABBR = {"Northstar Health Plan": "NS", "Bluepeak Insurance": "BP"}  # matches data/cases naming
 # identifiers that must never reach collective memory
@@ -341,7 +344,8 @@ async def outcome(pid: str, result: str, note: str) -> None:
 
     # 2) anonymized case -> collective playbook (+ repo copy under data/cases/)
     payer_abbr = PAYER_ABBR.get(f["payer"], "".join(w[0] for w in f["payer"].split()[:2]).upper())
-    n = len(list((DATA / "cases").glob(f"CASE-{payer_abbr}-LIVE-*"))) + 1
+    CASES_DIR.mkdir(parents=True, exist_ok=True)
+    n = len(list(CASES_DIR.glob(f"CASE-{payer_abbr}-LIVE-*"))) + 1
     cid = f"CASE-{payer_abbr}-LIVE-{n:02d}"
     month = f["date_of_service"][:7]
     args = "\n".join(f"- {a}" for a in plan["arguments"])
@@ -382,7 +386,7 @@ Agent-recommended package ({plan['action']}) was followed and the result was {re
     summary, outcome_md = scrub(summary), scrub(outcome_md)
     for t in (summary, outcome_md):
         assert_anonymous(t)  # last line of defence after scrub()
-    d = DATA / "cases" / cid
+    d = CASES_DIR / cid
     d.mkdir(parents=True, exist_ok=True)
     (d / "appeal_summary.md").write_text(summary)
     (d / "outcome.md").write_text(outcome_md)
@@ -393,3 +397,4 @@ Agent-recommended package ({plan['action']}) was followed and the result was {re
     # 3) feedback step: refresh the playbook's improve pipeline over the new case
     res = await cognee.improve(PLAYBOOK)
     print(f"Saved outcome to {patient_dataset(pid)}; added anonymized {cid} to {PLAYBOOK}; improve: {type(res).__name__}")
+    return cid

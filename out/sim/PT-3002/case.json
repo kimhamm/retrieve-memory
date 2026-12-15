@@ -1,0 +1,72 @@
+{
+  "facts": {
+    "payer": "Bluepeak Insurance",
+    "provider": "Harbor Ridge Medical Center",
+    "provider_network": "in-network",
+    "service": "MRI brain w/o & w/ contrast",
+    "codes": [
+      "70553"
+    ],
+    "carc": "CO-197",
+    "claim_number": "BP-26-0020709",
+    "member_id": "PT-3002",
+    "date_of_service": "2026-07-09",
+    "denial_notice_date": "2026-07-30",
+    "amount_billed": 1450.0,
+    "documents_patient_has": [
+      "Denial notice",
+      "Explanation of Benefits (EOB)"
+    ],
+    "patient_story": "The patient says the doctor ordered an urgent MRI and the office forgot the prior authorization."
+  },
+  "deadline": {
+    "notice_date": "2026-07-30",
+    "deadline": "2027-01-26",
+    "days_left": 42,
+    "today": "2026-12-15"
+  },
+  "plan": {
+    "action": "internal_appeal",
+    "headline": "Ask the ordering doctor\u2019s office immediately to complete Bluepeak\u2019s required peer-to-peer process, then file your internal appeal before January 26, 2027.",
+    "arguments": [
+      "Have the ordering physician\u2019s office request and complete a peer-to-peer review with a Bluepeak medical director; the July 2026 bulletin says a physician letter alone is insufficient for retro-authorization of this MRI, and an appeal without a completed peer-to-peer will be upheld.",
+      "Ask the office to confirm whether it requested retro-authorization and, if denied, the date of that denial: Bluepeak\u2019s bulletin requires the peer-to-peer request within 14 calendar days of the retro-authorization denial.",
+      "In the appeal, explain that the MRI was ordered as urgent and that the office missed prior authorization, and support that explanation with the order and relevant clinical records. Urgency by itself does not replace Bluepeak\u2019s required peer-to-peer process.",
+      "File within the notice\u2019s 180-day appeal period; the stated deadline is January 26, 2027. Do not rely on the No Surprises Act argument from the unrelated emergency-services case."
+    ],
+    "documents_have": [
+      "Bluepeak denial notice dated 2026-07-30 for claim BP-26-0020709, showing CO-197.",
+      "EOB showing CPT 70553, $1,450 billed, and $1,450 patient responsibility."
+    ],
+    "documents_missing": [
+      {
+        "document": "Retro-authorization request and Bluepeak\u2019s decision, including the decision date",
+        "how_to_get": "Ask Harbor Ridge Medical Center and the ordering physician\u2019s office for copies; the decision date is needed to check Bluepeak\u2019s 14-day peer-to-peer window."
+      },
+      {
+        "document": "Record confirming the ordering physician completed peer-to-peer review with a Bluepeak medical director",
+        "how_to_get": "Ask the ordering physician\u2019s office to request the peer-to-peer immediately if eligible, and to provide the outcome or confirmation for the appeal."
+      },
+      {
+        "document": "Physician\u2019s MRI order and clinical records supporting why the MRI was urgent",
+        "how_to_get": "Request the order and relevant office or hospital clinical notes from the ordering physician and Harbor Ridge Medical Center."
+      }
+    ],
+    "pitfalls": [
+      "Bluepeak says it will uphold a retro-authorization appeal without a completed peer-to-peer review.",
+      "A physician letter alone is no longer enough under the bulletin effective July 1, 2026.",
+      "The 14-day peer-to-peer period runs from the retro-authorization denial, not necessarily from the service date; establish the denial date promptly.",
+      "Do not treat an urgent order as proof that the service was an emergency or rely on the No Surprises Act; the supplied emergency case concerned different facts and a different denial."
+    ],
+    "supporting_cases": [],
+    "sources": [
+      "PT-3002/denial_letter.md",
+      "PT-3002/eob.md",
+      "cases/CASE-NS-LIVE-01/appeal_summary.md",
+      "cases/CASE-NS-LIVE-01/outcome.md",
+      "payer_policies/bluepeak_prior_auth_bulletin_2026-07.md",
+      "reference/appeal_rules.md"
+    ]
+  },
+  "prior": null
+}

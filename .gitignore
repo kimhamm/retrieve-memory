@@ -6,3 +6,4 @@ __pycache__/
 .claude/worktrees/
 # generated graph views embed local file paths
 out/graph_*.html
+.sim_state/

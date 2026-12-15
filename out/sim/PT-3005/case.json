@@ -1,0 +1,60 @@
+{
+  "facts": {
+    "payer": "Northstar Health Plan",
+    "provider": "Metro Rapid EMS",
+    "provider_network": "out-of-network",
+    "service": "Emergency ground ambulance (ALS1)",
+    "codes": [
+      "A0427"
+    ],
+    "carc": "CO-242",
+    "claim_number": "NS-26-0051011",
+    "member_id": "PT-3005",
+    "date_of_service": "2026-10-11",
+    "denial_notice_date": "2026-10-29",
+    "amount_billed": 1980.0,
+    "documents_patient_has": [
+      "Denial letter",
+      "Explanation of Benefits (EOB)"
+    ],
+    "patient_story": "Ambulance took me to the hospital after a fall."
+  },
+  "deadline": {
+    "notice_date": "2026-10-29",
+    "deadline": "2027-04-27",
+    "days_left": 133,
+    "today": "2026-12-15"
+  },
+  "plan": {
+    "action": "appeal_without_nsa",
+    "headline": "File a timely internal appeal, but do not rely on the No Surprises Act because this is ground ambulance service.",
+    "arguments": [
+      "Address CO-242 directly: ask Northstar to assess coverage under the plan\u2019s ground-ambulance benefit terms rather than denying the claim solely because Metro Rapid EMS was out of network.",
+      "Explain what happened after the fall and why the symptoms at the time led you to need immediate ambulance transport; the brief note that you fell does not by itself describe the emergency circumstances.",
+      "Support the appeal with the receiving hospital\u2019s triage record showing the presenting complaint, acuity, and vital signs. Do not cite the No Surprises Act as the basis for coverage: the supplied reference says its protections do not cover ground ambulance.",
+      "Request that Northstar reprocess the claim under the plan\u2019s applicable ground-ambulance coverage and cost-sharing provisions."
+    ],
+    "documents_have": [
+      "Denial letter identifying CO-242 and the 180-day internal appeal period",
+      "EOB showing A0427, $0 allowed, and $1,980 patient responsibility"
+    ],
+    "documents_missing": [
+      {
+        "document": "Emergency department triage record, including the presenting complaint, acuity level, and vital signs",
+        "how_to_get": "Request it from the hospital that received you after the ambulance transport."
+      }
+    ],
+    "pitfalls": [
+      "Do not rely on the No Surprises Act: the supplied reference expressly excludes ground ambulance, including A0427.",
+      "The successful CO-242 cases involved emergency department visits, not ground ambulance; their NSA arguments do not transfer to this service.",
+      "A brief account that you fell may not establish why ambulance transport was needed. Add the symptoms and circumstances at the time, and support them with records.",
+      "Do not miss the 180-day appeal deadline stated in the notice."
+    ],
+    "supporting_cases": [
+      "CASE-NS-LIVE-01",
+      "CASE-NS-LIVE-02"
+    ],
+    "sources": []
+  },
+  "prior": null
+}

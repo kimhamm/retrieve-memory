@@ -1,0 +1,58 @@
+{
+  "facts": {
+    "payer": "Northstar Health Plan",
+    "provider": "Valley Crest Hospital",
+    "provider_network": "out-of-network",
+    "service": "Emergency department visit",
+    "codes": [
+      "99285"
+    ],
+    "carc": "CO-242",
+    "claim_number": "NS-26-0071101",
+    "member_id": "PT-3007",
+    "date_of_service": "2026-11-01",
+    "denial_notice_date": "2026-11-12",
+    "amount_billed": 2650.0,
+    "documents_patient_has": [
+      "Denial notice",
+      "Explanation of Benefits (EOB)"
+    ],
+    "patient_story": "High fever and confusion; family drove me to the closest ER."
+  },
+  "deadline": {
+    "notice_date": "2026-11-12",
+    "deadline": "2027-05-11",
+    "days_left": 147,
+    "today": "2026-12-15"
+  },
+  "plan": {
+    "action": "internal_appeal",
+    "headline": "File a first-level internal appeal within Northstar\u2019s 180-day window, explaining that the ER visit was for emergency symptoms and asking the plan to apply emergency-services protections despite the hospital\u2019s out-of-network status.",
+    "arguments": [
+      "Cite the No Surprises Act summary: emergency services at out-of-network facilities must be covered without regard to network status and at in-network cost sharing.",
+      "Apply the prudent layperson standard to the symptoms when care was sought\u2014not the eventual diagnosis. Explain that high fever and confusion led your family to take you to the closest ER.",
+      "Address CO-242 directly: Valley Crest Hospital\u2019s out-of-network status alone does not defeat protections for emergency services.",
+      "Attach the ED triage record showing the presenting complaint, acuity, and vital signs to support that the symptoms warranted emergency care; ask Northstar to reprocess the claim under the emergency-services protections."
+    ],
+    "documents_have": [
+      "Denial notice identifying claim NS-26-0071101, CO-242, and the 180-day internal appeal period.",
+      "EOB showing the 2026-11-01 emergency department visit (99285), $0 allowed, and $2,650 patient responsibility."
+    ],
+    "documents_missing": [
+      {
+        "document": "ED triage record, including the presenting complaint, acuity level, and vital signs.",
+        "how_to_get": "Request the triage record for the 2026-11-01 visit from Valley Crest Hospital\u2019s medical records department or patient portal."
+      }
+    ],
+    "pitfalls": [
+      "The comparable approved emergency-department cases included the triage record; relying only on a brief symptom narrative leaves less evidence of the emergency circumstances.",
+      "The provided context contains no comparable lost emergency-department case. Do not confuse this visit with ground ambulance services, for which the supplied reference says the No Surprises Act does not apply."
+    ],
+    "supporting_cases": [
+      "CASE-NS-LIVE-01",
+      "CASE-NS-LIVE-02"
+    ],
+    "sources": []
+  },
+  "prior": null
+}

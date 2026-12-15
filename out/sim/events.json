@@ -1,0 +1,489 @@
+{
+  "n": 8,
+  "base_cards": {
+    "ref:no_surprises_act_summary": "Rule: NSA protects ER visits, not ground ambulance",
+    "ref:appeal_rules": "Rule: appeal within 180 days; CO-18 \u2192 corrected claim",
+    "ref:carc_codes": "Rule: what each denial code means",
+    "pol:bluepeak_prior_auth_bulletin_2026-07": "Bluepeak bulletin: after July, retro-auth needs peer-to-peer",
+    "pol:bluepeak_clinical_policy_MRI": "Bluepeak policy BP-CP-0412: MRI criteria"
+  },
+  "events": [
+    {
+      "step": 1,
+      "patient": "PT-3001",
+      "type": "ingest",
+      "text": "PT-3001 brings a Northstar Health Plan denial: Emergency department visit at Valley Crest Hospital (CO-242), $2,890.",
+      "memory_card_ids_used": [],
+      "memory_card_added": {
+        "id": "patient:PT-3001",
+        "section": "patient",
+        "label": "PT-3001: Northstar ER (out-of-network) \u00b7 deadline 2027-03-21"
+      }
+    },
+    {
+      "step": 2,
+      "patient": "PT-3001",
+      "type": "recall",
+      "text": "Recalled 0 learned card(s) and 3 rule/policy card(s).",
+      "memory_card_ids_used": [
+        "ref:appeal_rules",
+        "ref:carc_codes",
+        "ref:no_surprises_act_summary"
+      ],
+      "memory_card_added": null
+    },
+    {
+      "step": 3,
+      "patient": "PT-3001",
+      "type": "letter",
+      "text": "Letter drafted (internal appeal): NSA + triage. Still to get: ED triage record, including the chief complaint, acuity level, and vital signs.",
+      "memory_card_ids_used": [
+        "ref:appeal_rules",
+        "ref:carc_codes",
+        "ref:no_surprises_act_summary"
+      ],
+      "memory_card_added": null
+    },
+    {
+      "step": 4,
+      "patient": "PT-3001",
+      "type": "decision",
+      "text": "Insurer (simulated): APPROVED: NSA cited and triage record shows an emergency.",
+      "memory_card_ids_used": [],
+      "memory_card_added": null,
+      "result": "approved",
+      "result_no_memory": "denied",
+      "reason_no_memory": "No basis given for out-of-network emergency coverage.",
+      "wins_memory": 1,
+      "wins_no_memory": 0
+    },
+    {
+      "step": 5,
+      "patient": "PT-3001",
+      "type": "learn",
+      "text": "Anonymized outcome added to shared memory as CASE-NS-LIVE-01 (no patient data).",
+      "memory_card_ids_used": [],
+      "memory_card_added": {
+        "id": "case:er:NSA + triage",
+        "section": "shared",
+        "label": "Northstar ER (out-of-network): NSA + triage \u2192 won \u00d71",
+        "case_id": "CASE-NS-LIVE-01"
+      }
+    },
+    {
+      "step": 6,
+      "patient": "PT-3002",
+      "type": "ingest",
+      "text": "PT-3002 brings a Bluepeak Insurance denial: MRI brain w/o & w/ contrast at Harbor Ridge Medical Center (CO-197), $1,450.",
+      "memory_card_ids_used": [],
+      "memory_card_added": {
+        "id": "patient:PT-3002",
+        "section": "patient",
+        "label": "PT-3002: Bluepeak MRI, no prior auth \u00b7 deadline 2027-01-26"
+      }
+    },
+    {
+      "step": 7,
+      "patient": "PT-3002",
+      "type": "recall",
+      "text": "Recalled 1 learned card(s) and 2 rule/policy card(s).",
+      "memory_card_ids_used": [
+        "case:er:NSA + triage",
+        "pol:bluepeak_prior_auth_bulletin_2026-07",
+        "ref:appeal_rules"
+      ],
+      "memory_card_added": null
+    },
+    {
+      "step": 8,
+      "patient": "PT-3002",
+      "type": "letter",
+      "text": "Letter drafted (internal appeal): peer-to-peer + after July. Still to get: Retro-authorization request and Bluepeak\u2019s decision, including the decision date; Record confirming the ordering physician completed peer-to-peer review with a Bluepeak medical director; Physician\u2019s MRI order and clinical records supporting why the MRI was urgent.",
+      "memory_card_ids_used": [
+        "case:er:NSA + triage",
+        "pol:bluepeak_prior_auth_bulletin_2026-07",
+        "ref:appeal_rules"
+      ],
+      "memory_card_added": null
+    },
+    {
+      "step": 9,
+      "patient": "PT-3002",
+      "type": "decision",
+      "text": "Insurer (simulated): APPROVED: Retro-authorization approved after peer-to-peer review (Bulletin 2026-07).",
+      "memory_card_ids_used": [],
+      "memory_card_added": null,
+      "result": "approved",
+      "result_no_memory": "denied",
+      "reason_no_memory": "Since Bulletin 2026-07, retro-authorization needs a peer-to-peer review.",
+      "wins_memory": 2,
+      "wins_no_memory": 0
+    },
+    {
+      "step": 10,
+      "patient": "PT-3002",
+      "type": "learn",
+      "text": "Anonymized outcome added to shared memory as CASE-BP-LIVE-01 (no patient data).",
+      "memory_card_ids_used": [],
+      "memory_card_added": {
+        "id": "case:prior_auth:peer-to-peer + after July",
+        "section": "shared",
+        "label": "Bluepeak MRI, no prior auth: peer-to-peer + after July \u2192 won \u00d71",
+        "case_id": "CASE-BP-LIVE-01"
+      }
+    },
+    {
+      "step": 11,
+      "patient": "PT-3003",
+      "type": "ingest",
+      "text": "PT-3003 brings a Northstar Health Plan denial: Emergency department visit at Harbor Ridge Medical Center (CO-242), $3,120.",
+      "memory_card_ids_used": [],
+      "memory_card_added": {
+        "id": "patient:PT-3003",
+        "section": "patient",
+        "label": "PT-3003: Northstar ER (out-of-network) \u00b7 deadline 2027-04-13"
+      }
+    },
+    {
+      "step": 12,
+      "patient": "PT-3003",
+      "type": "recall",
+      "text": "Recalled 1 learned card(s) and 0 rule/policy card(s).",
+      "memory_card_ids_used": [
+        "case:er:NSA + triage"
+      ],
+      "memory_card_added": null
+    },
+    {
+      "step": 13,
+      "patient": "PT-3003",
+      "type": "letter",
+      "text": "Letter drafted (internal appeal): NSA + triage. Still to get: ED triage record, including the chief complaint, acuity level, and vital signs..",
+      "memory_card_ids_used": [
+        "case:er:NSA + triage"
+      ],
+      "memory_card_added": null
+    },
+    {
+      "step": 14,
+      "patient": "PT-3003",
+      "type": "decision",
+      "text": "Insurer (simulated): APPROVED: NSA cited and triage record shows an emergency.",
+      "memory_card_ids_used": [],
+      "memory_card_added": null,
+      "result": "approved",
+      "result_no_memory": "denied",
+      "reason_no_memory": "Insufficient evidence of emergency.",
+      "wins_memory": 3,
+      "wins_no_memory": 0
+    },
+    {
+      "step": 15,
+      "patient": "PT-3003",
+      "type": "learn",
+      "text": "Anonymized outcome added to shared memory as CASE-NS-LIVE-02 (no patient data).",
+      "memory_card_ids_used": [],
+      "memory_card_added": {
+        "id": "case:er:NSA + triage",
+        "section": "shared",
+        "label": "Northstar ER (out-of-network): NSA + triage \u2192 won \u00d72",
+        "case_id": "CASE-NS-LIVE-02"
+      }
+    },
+    {
+      "step": 16,
+      "patient": "PT-3004",
+      "type": "ingest",
+      "text": "PT-3004 brings a Northstar Health Plan denial: Emergency department visit at Harbor Ridge Medical Center (CO-18), $2,400.",
+      "memory_card_ids_used": [],
+      "memory_card_added": {
+        "id": "patient:PT-3004",
+        "section": "patient",
+        "label": "PT-3004: Duplicate claim (CO-18) \u00b7 deadline 2027-04-18"
+      }
+    },
+    {
+      "step": 17,
+      "patient": "PT-3004",
+      "type": "recall",
+      "text": "Recalled 0 learned card(s) and 0 rule/policy card(s).",
+      "memory_card_ids_used": [],
+      "memory_card_added": null
+    },
+    {
+      "step": 18,
+      "patient": "PT-3004",
+      "type": "letter",
+      "text": "No appeal letter: agent says ask the provider for a corrected claim.",
+      "memory_card_ids_used": [],
+      "memory_card_added": null
+    },
+    {
+      "step": 19,
+      "patient": "PT-3004",
+      "type": "decision",
+      "text": "Insurer (simulated): APPROVED: Provider submitted a corrected claim; duplicate voided, balance cleared.",
+      "memory_card_ids_used": [],
+      "memory_card_added": null,
+      "result": "approved",
+      "result_no_memory": "denied",
+      "reason_no_memory": "Appeal dismissed: CO-18 is not appealable; provider must send a corrected claim.",
+      "wins_memory": 4,
+      "wins_no_memory": 0
+    },
+    {
+      "step": 20,
+      "patient": "PT-3004",
+      "type": "learn",
+      "text": "Anonymized outcome added to shared memory as CASE-NS-LIVE-03 (no patient data).",
+      "memory_card_ids_used": [],
+      "memory_card_added": {
+        "id": "case:duplicate:corrected claim",
+        "section": "shared",
+        "label": "Duplicate claim (CO-18): corrected claim \u2192 won \u00d71",
+        "case_id": "CASE-NS-LIVE-03"
+      }
+    },
+    {
+      "step": 21,
+      "patient": "PT-3005",
+      "type": "ingest",
+      "text": "PT-3005 brings a Northstar Health Plan denial: Emergency ground ambulance (ALS1) at Metro Rapid EMS (CO-242), $1,980.",
+      "memory_card_ids_used": [],
+      "memory_card_added": {
+        "id": "patient:PT-3005",
+        "section": "patient",
+        "label": "PT-3005: Ground ambulance (out-of-network) \u00b7 deadline 2027-04-27"
+      }
+    },
+    {
+      "step": 22,
+      "patient": "PT-3005",
+      "type": "recall",
+      "text": "Recalled 1 learned card(s) and 0 rule/policy card(s).",
+      "memory_card_ids_used": [
+        "case:er:NSA + triage"
+      ],
+      "memory_card_added": null
+    },
+    {
+      "step": 23,
+      "patient": "PT-3005",
+      "type": "letter",
+      "text": "Letter drafted (appeal without nsa): plan benefit, no NSA. Still to get: Emergency department triage record, including the presenting complaint, acuity level, and vital signs.",
+      "memory_card_ids_used": [
+        "case:er:NSA + triage"
+      ],
+      "memory_card_added": null
+    },
+    {
+      "step": 24,
+      "patient": "PT-3005",
+      "type": "decision",
+      "text": "Insurer (simulated): APPROVED: Covered under the plan's emergency-transport benefit.",
+      "memory_card_ids_used": [],
+      "memory_card_added": null,
+      "result": "approved",
+      "result_no_memory": "approved",
+      "reason_no_memory": "Covered under the plan's emergency-transport benefit.",
+      "wins_memory": 5,
+      "wins_no_memory": 1
+    },
+    {
+      "step": 25,
+      "patient": "PT-3005",
+      "type": "learn",
+      "text": "Anonymized outcome added to shared memory as CASE-NS-LIVE-04 (no patient data).",
+      "memory_card_ids_used": [],
+      "memory_card_added": {
+        "id": "case:ambulance:plan benefit, no NSA",
+        "section": "shared",
+        "label": "Ground ambulance (out-of-network): plan benefit, no NSA \u2192 won \u00d71",
+        "case_id": "CASE-NS-LIVE-04"
+      }
+    },
+    {
+      "step": 26,
+      "patient": "PT-3006",
+      "type": "ingest",
+      "text": "PT-3006 brings a Bluepeak Insurance denial: MRI brain w/o & w/ contrast at Valley Crest Hospital (CO-50), $1,450.",
+      "memory_card_ids_used": [],
+      "memory_card_added": {
+        "id": "patient:PT-3006",
+        "section": "patient",
+        "label": "PT-3006: Bluepeak MRI, not medically necessary \u00b7 deadline 2027-04-24"
+      }
+    },
+    {
+      "step": 27,
+      "patient": "PT-3006",
+      "type": "recall",
+      "text": "Recalled 1 learned card(s) and 2 rule/policy card(s).",
+      "memory_card_ids_used": [
+        "case:prior_auth:peer-to-peer + after July",
+        "pol:bluepeak_clinical_policy_MRI",
+        "ref:appeal_rules"
+      ],
+      "memory_card_added": null
+    },
+    {
+      "step": 28,
+      "patient": "PT-3006",
+      "type": "letter",
+      "text": "Letter drafted (internal appeal): BP-CP-0412 cited. Still to get: Ordering physician\u2019s medical-necessity letter citing Bluepeak policy BP-CP-0412 criterion 2(b).; Clinical note documenting the new headache and abnormal neurologic exam/papilledema.; Physician\u2019s MRI order and relevant supporting clinical records..",
+      "memory_card_ids_used": [
+        "case:prior_auth:peer-to-peer + after July",
+        "pol:bluepeak_clinical_policy_MRI",
+        "ref:appeal_rules"
+      ],
+      "memory_card_added": null
+    },
+    {
+      "step": 29,
+      "patient": "PT-3006",
+      "type": "decision",
+      "text": "Insurer (simulated): APPROVED: Letter cites the BP-CP-0412 criterion met; medical necessity established.",
+      "memory_card_ids_used": [],
+      "memory_card_added": null,
+      "result": "approved",
+      "result_no_memory": "denied",
+      "reason_no_memory": "Letter does not show any BP-CP-0412 criterion is met.",
+      "wins_memory": 6,
+      "wins_no_memory": 1
+    },
+    {
+      "step": 30,
+      "patient": "PT-3006",
+      "type": "learn",
+      "text": "Anonymized outcome added to shared memory as CASE-BP-LIVE-02 (no patient data).",
+      "memory_card_ids_used": [],
+      "memory_card_added": {
+        "id": "case:necessity:BP-CP-0412 cited",
+        "section": "shared",
+        "label": "Bluepeak MRI, not medically necessary: BP-CP-0412 cited \u2192 won \u00d71",
+        "case_id": "CASE-BP-LIVE-02"
+      }
+    },
+    {
+      "step": 31,
+      "patient": "PT-3007",
+      "type": "ingest",
+      "text": "PT-3007 brings a Northstar Health Plan denial: Emergency department visit at Valley Crest Hospital (CO-242), $2,650.",
+      "memory_card_ids_used": [],
+      "memory_card_added": {
+        "id": "patient:PT-3007",
+        "section": "patient",
+        "label": "PT-3007: Northstar ER (out-of-network) \u00b7 deadline 2027-05-11"
+      }
+    },
+    {
+      "step": 32,
+      "patient": "PT-3007",
+      "type": "recall",
+      "text": "Recalled 1 learned card(s) and 0 rule/policy card(s).",
+      "memory_card_ids_used": [
+        "case:er:NSA + triage"
+      ],
+      "memory_card_added": null
+    },
+    {
+      "step": 33,
+      "patient": "PT-3007",
+      "type": "letter",
+      "text": "Letter drafted (internal appeal): NSA + triage. Still to get: ED triage record, including the presenting complaint, acuity level, and vital signs..",
+      "memory_card_ids_used": [
+        "case:er:NSA + triage"
+      ],
+      "memory_card_added": null
+    },
+    {
+      "step": 34,
+      "patient": "PT-3007",
+      "type": "decision",
+      "text": "Insurer (simulated): APPROVED: NSA cited and triage record shows an emergency.",
+      "memory_card_ids_used": [],
+      "memory_card_added": null,
+      "result": "approved",
+      "result_no_memory": "denied",
+      "reason_no_memory": "No basis given for out-of-network emergency coverage.",
+      "wins_memory": 7,
+      "wins_no_memory": 1
+    },
+    {
+      "step": 35,
+      "patient": "PT-3007",
+      "type": "learn",
+      "text": "Anonymized outcome added to shared memory as CASE-NS-LIVE-05 (no patient data).",
+      "memory_card_ids_used": [],
+      "memory_card_added": {
+        "id": "case:er:NSA + triage",
+        "section": "shared",
+        "label": "Northstar ER (out-of-network): NSA + triage \u2192 won \u00d73",
+        "case_id": "CASE-NS-LIVE-05"
+      }
+    },
+    {
+      "step": 36,
+      "patient": "PT-3008",
+      "type": "ingest",
+      "text": "PT-3008 brings a Bluepeak Insurance denial: MRI brain w/o & w/ contrast at Harbor Ridge Medical Center (CO-197), $1,450.",
+      "memory_card_ids_used": [],
+      "memory_card_added": {
+        "id": "patient:PT-3008",
+        "section": "patient",
+        "label": "PT-3008: Bluepeak MRI, no prior auth \u00b7 deadline 2026-12-22"
+      }
+    },
+    {
+      "step": 37,
+      "patient": "PT-3008",
+      "type": "recall",
+      "text": "Recalled 1 learned card(s) and 0 rule/policy card(s).",
+      "memory_card_ids_used": [
+        "case:prior_auth:peer-to-peer + after July"
+      ],
+      "memory_card_added": null
+    },
+    {
+      "step": 38,
+      "patient": "PT-3008",
+      "type": "letter",
+      "text": "Letter drafted (internal appeal): peer-to-peer + before July. Still to get: Retro-authorization request and Bluepeak\u2019s decision, including the decision date; Record confirming the ordering physician completed peer-to-peer review with a Bluepeak medical director; Physician\u2019s MRI order and clinical records supporting why the MRI was urgent.",
+      "memory_card_ids_used": [
+        "case:prior_auth:peer-to-peer + after July"
+      ],
+      "memory_card_added": null
+    },
+    {
+      "step": 39,
+      "patient": "PT-3008",
+      "type": "decision",
+      "text": "Insurer (simulated): APPROVED: Retro-authorization approved on the physician's letter (pre-July rules).",
+      "memory_card_ids_used": [],
+      "memory_card_added": null,
+      "result": "approved",
+      "result_no_memory": "denied",
+      "reason_no_memory": "No physician support for retro-authorization.",
+      "wins_memory": 8,
+      "wins_no_memory": 1
+    },
+    {
+      "step": 40,
+      "patient": "PT-3008",
+      "type": "learn",
+      "text": "Anonymized outcome added to shared memory as CASE-BP-LIVE-03 (no patient data).",
+      "memory_card_ids_used": [],
+      "memory_card_added": {
+        "id": "case:prior_auth:peer-to-peer + before July",
+        "section": "shared",
+        "label": "Bluepeak MRI, no prior auth: peer-to-peer + before July \u2192 won \u00d71",
+        "case_id": "CASE-BP-LIVE-03"
+      }
+    }
+  ],
+  "wins": {
+    "memory": 8,
+    "no_memory": 1,
+    "total": 8
+  }
+}

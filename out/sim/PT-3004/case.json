@@ -1,0 +1,62 @@
+{
+  "facts": {
+    "payer": "Northstar Health Plan",
+    "provider": "Harbor Ridge Medical Center",
+    "provider_network": "in-network",
+    "service": "Emergency department visit",
+    "codes": [
+      "99285"
+    ],
+    "carc": "CO-18 (Exact duplicate claim/service)",
+    "claim_number": "NS-26-0041002",
+    "member_id": "PT-3004",
+    "date_of_service": "2026-10-02",
+    "denial_notice_date": "2026-10-20",
+    "amount_billed": 2400.0,
+    "documents_patient_has": [
+      "Notice of Adverse Benefit Determination",
+      "Explanation of Benefits (EOB)"
+    ],
+    "patient_story": "I got a bill even though my insurance already paid this visit."
+  },
+  "deadline": {
+    "notice_date": "2026-10-20",
+    "deadline": "2027-04-18",
+    "days_left": 124,
+    "today": "2026-12-15"
+  },
+  "plan": {
+    "action": "ask_provider_corrected_claim",
+    "headline": "Ask Harbor Ridge\u2019s billing office to investigate the duplicate and submit a corrected or voided claim; this CO-18 denial is a billing issue, not an appeal issue.",
+    "arguments": [
+      "Ask Harbor Ridge to compare the denied claim with the claim Northstar treated as the duplicate, including dates of service, claim numbers, and billed services.",
+      "If the denied claim is a duplicate or was submitted in error, have Harbor Ridge submit the corrected or voided claim to Northstar and request reprocessing of the patient balance.",
+      "Because you believe Northstar already paid for this visit, ask Harbor Ridge to verify that payment against its account and explain any remaining balance before billing you."
+    ],
+    "documents_have": [
+      "Notice of Adverse Benefit Determination dated 2026-10-20, identifying claim NS-26-0041002 and CO-18.",
+      "EOB for claim NS-26-0041002 showing $0 allowed and $2,400 patient responsibility."
+    ],
+    "documents_missing": [
+      {
+        "document": "Corrected or voided claim, or confirmation that Harbor Ridge submitted one",
+        "how_to_get": "Ask Harbor Ridge Medical Center\u2019s billing office to review the duplicate denial and submit the appropriate corrected or voided claim to Northstar."
+      },
+      {
+        "document": "Northstar claim history or remittance/payment record for the claim identified as the duplicate",
+        "how_to_get": "Ask Harbor Ridge\u2019s billing office to obtain the payer\u2019s claim history and remittance details; you can also request the relevant claim explanation from Northstar."
+      },
+      {
+        "document": "Provider account ledger showing any insurance payment and how it was applied to this visit",
+        "how_to_get": "Request an itemized account ledger from Harbor Ridge and ask it to reconcile the alleged insurance payment with the $2,400 balance."
+      }
+    ],
+    "pitfalls": [
+      "Do not pursue an ordinary appeal as the first step for CO-18; the reference guidance directs the provider to correct or void a duplicate claim.",
+      "Do not assume this EOB confirms that Northstar paid the visit: it shows $0 allowed and $2,400 patient responsibility for this claim. Ask the provider to verify the payment you recall."
+    ],
+    "supporting_cases": [],
+    "sources": []
+  },
+  "prior": null
+}

@@ -1,0 +1,60 @@
+{
+  "facts": {
+    "payer": "Northstar Health Plan",
+    "provider": "Valley Crest Hospital",
+    "provider_network": "out-of-network",
+    "service": "Emergency department visit",
+    "codes": [
+      "99285"
+    ],
+    "carc": "CO-242",
+    "claim_number": "NS-26-0010903",
+    "member_id": "PT-3001",
+    "date_of_service": "2026-09-03",
+    "denial_notice_date": "2026-09-22",
+    "amount_billed": 2890.0,
+    "documents_patient_has": [
+      "Denial notice",
+      "Explanation of Benefits (EOB)"
+    ],
+    "patient_story": "Severe abdominal pain at night; went to the closest ER."
+  },
+  "deadline": {
+    "notice_date": "2026-09-22",
+    "deadline": "2027-03-21",
+    "days_left": 96,
+    "today": "2026-12-15"
+  },
+  "plan": {
+    "action": "internal_appeal",
+    "headline": "File an internal appeal before March 21, 2027, arguing that your out-of-network emergency-room visit is protected and requesting in-network cost sharing.",
+    "arguments": [
+      "The No Surprises Act summary says emergency services at out-of-network facilities must be covered without regard to network status and at in-network cost sharing.",
+      "Under the prudent layperson standard, the emergency is judged by the symptoms at the time\u2014not the final diagnosis. Explain that you had severe abdominal pain at night and went to the closest ER.",
+      "Address CO-242 directly: the hospital\u2019s out-of-network status alone does not defeat protections for emergency services. Attach the ED triage record as evidence of the presenting complaint, acuity, and vital signs."
+    ],
+    "documents_have": [
+      "Denial notice for claim NS-26-0010903, dated 2026-09-22",
+      "EOB showing CO-242 and $2,890 patient responsibility"
+    ],
+    "documents_missing": [
+      {
+        "document": "ED triage record, including the chief complaint, acuity level, and vital signs",
+        "how_to_get": "Request it from Valley Crest Hospital\u2019s medical-records department; specify the emergency-department visit on 2026-09-03."
+      }
+    ],
+    "pitfalls": [
+      "The supplied context contains no past-case outcome records, so it does not establish case-specific losing pitfalls.",
+      "Do not rely only on the hospital being the closest ER or on a general assertion that the visit was an emergency; support the symptoms and urgency with the triage record."
+    ],
+    "supporting_cases": [],
+    "sources": [
+      "PT-3001/denial_letter.md",
+      "PT-3001/eob.md",
+      "reference/appeal_rules.md",
+      "reference/carc_codes.md",
+      "reference/no_surprises_act_summary.md"
+    ]
+  },
+  "prior": null
+}

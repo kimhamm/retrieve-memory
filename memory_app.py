@@ -19,6 +19,7 @@ import argparse
 import asyncio
 import os
 import re
+import sys
 from pathlib import Path
 
 from dotenv import find_dotenv, load_dotenv
@@ -32,6 +33,7 @@ os.environ.setdefault("LOG_LEVEL", "ERROR")  # keep the patient-facing CLI reada
 
 import cognee  # noqa: E402  (import after env is loaded)
 from cognee.infrastructure.llm.LLMGateway import LLMGateway  # noqa: E402
+from cognee.modules.data.exceptions.exceptions import DatasetNotFoundError  # noqa: E402
 from cognee.tasks.ingestion.data_item import DataItem  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent
@@ -39,8 +41,15 @@ DATA = ROOT / "data"
 QUESTIONS = ROOT / "eval" / "questions.md"
 
 # Keep Cognee's DBs inside the project (gitignored) so memory survives restarts here.
-cognee.config.system_root_directory(str(ROOT / ".cognee_system"))
-cognee.config.data_root_directory(str(ROOT / ".data_storage"))
+# `simulate` uses its own Cognee state + folders so the PT-2001 demo memory is never touched.
+if len(sys.argv) > 1 and sys.argv[1] == "simulate":
+    os.environ.setdefault("ADVOCATE_STATE_DIR", str(ROOT / ".sim_state"))
+    os.environ.setdefault("ADVOCATE_INBOX", str(ROOT / "out" / "sim" / "inbox"))
+    os.environ.setdefault("ADVOCATE_OUT", str(ROOT / "out" / "sim"))
+    os.environ.setdefault("ADVOCATE_CASES", str(ROOT / "out" / "sim" / "cases"))
+STATE = Path(os.environ.get("ADVOCATE_STATE_DIR", ROOT))
+cognee.config.system_root_directory(str(STATE / ".cognee_system"))
+cognee.config.data_root_directory(str(STATE / ".data_storage"))
 
 PLAYBOOK, POLICIES, REFERENCE = "playbook", "payer_policies", "reference"
 ALL_DATASETS = [PLAYBOOK, POLICIES, REFERENCE]
@@ -135,7 +144,11 @@ async def gather_context(question: str, datasets: list[str]) -> dict[str, str]:
     """Context-only retrieval, one dataset at a time (no per-dataset LLM answer)."""
     out = {}
     for ds in datasets:
-        res = await cognee.recall(question, datasets=[ds], only_context=True, auto_route=False)
+        try:
+            res = await cognee.recall(question, datasets=[ds], only_context=True, auto_route=False)
+        except DatasetNotFoundError:  # e.g. empty playbook at the start of a simulation
+            out[ds] = ""
+            continue
         text = "\n".join(getattr(r, "text", "") or "" for r in res)
         out[ds] = text.split("Context:", 1)[-1].strip()  # drop cognee's prompt preamble
     return out
@@ -260,6 +273,9 @@ def main() -> None:
     p_graph.add_argument("--subgraph", action="store_true", help="bounded subgraph instead of full graph")
     p_graph.add_argument("--out-name", help="output file suffix: out/graph_<out-name>.html")
 
+    p_sim = sub.add_parser("simulate", help="live-memory simulation in a separate Cognee state -> out/sim/events.json")
+    p_sim.add_argument("--n", type=int, default=8)
+
     p_eval = sub.add_parser("eval", help="run recall for every question in eval/questions.md")
     p_eval.add_argument("--out", type=Path, help="also write results to this markdown file")
 
@@ -274,6 +290,11 @@ def main() -> None:
     p_out.add_argument("--note", required=True, help="what worked / why (no patient identifiers)")
 
     args = parser.parse_args()
+    if args.command == "simulate":
+        import simulate
+
+        asyncio.run(simulate.run(args.n))
+        return
     if args.command in ("handle", "outcome"):
         import agent  # local import: agent.py imports this module
 

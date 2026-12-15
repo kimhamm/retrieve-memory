@@ -1,0 +1,66 @@
+{
+  "facts": {
+    "payer": "Bluepeak Insurance",
+    "provider": "Harbor Ridge Medical Center",
+    "provider_network": "in-network",
+    "service": "MRI brain w/o & w/ contrast",
+    "codes": [
+      "70553"
+    ],
+    "carc": "CO-197",
+    "claim_number": "BP-26-0080610",
+    "member_id": "PT-3008",
+    "date_of_service": "2026-06-10",
+    "denial_notice_date": "2026-06-25",
+    "amount_billed": 1450.0,
+    "documents_patient_has": [
+      "Denial letter",
+      "Explanation of Benefits (EOB)"
+    ],
+    "patient_story": "Patient says the MRI was urgent and prior authorization was never submitted."
+  },
+  "deadline": {
+    "notice_date": "2026-06-25",
+    "deadline": "2026-12-22",
+    "days_left": 7,
+    "today": "2026-12-15"
+  },
+  "plan": {
+    "action": "internal_appeal",
+    "headline": "File the first-level appeal by December 22, and ask Harbor Ridge\u2019s ordering physician to pursue retro-authorization and complete Bluepeak\u2019s required peer-to-peer review right away.",
+    "arguments": [
+      "Have the ordering physician\u2019s office request retro-authorization and complete a peer-to-peer review with a Bluepeak medical director; the Bluepeak bulletin says a physician letter alone is insufficient for retro-authorization requests handled on or after July 1, 2026.",
+      "Ask Harbor Ridge to confirm whether it requested retro-authorization and, if Bluepeak denied that request, the date of the denial; the ordering physician\u2019s office must request peer-to-peer review within 14 calendar days of that retro-authorization denial.",
+      "Explain that the MRI was ordered as urgent and that prior authorization was missed, and support this with the physician\u2019s MRI order and relevant clinical records. Urgency by itself does not replace Bluepeak\u2019s required peer-to-peer process.",
+      "Ask Bluepeak to reprocess the claim if retro-authorization is approved, and submit the internal appeal within the notice\u2019s 180-day period, which ends December 22, 2026."
+    ],
+    "documents_have": [
+      "Bluepeak denial notice dated June 25, 2026, identifying claim BP-26-0080610 and CO-197.",
+      "EOB showing CPT 70553, $1,450 billed, $0 allowed, and $1,450 patient responsibility."
+    ],
+    "documents_missing": [
+      {
+        "document": "Retro-authorization request and Bluepeak\u2019s decision, including the decision date",
+        "how_to_get": "Ask Harbor Ridge\u2019s ordering physician\u2019s office whether it submitted a retro-authorization request; request a copy of the submission and Bluepeak\u2019s decision or written confirmation that no request has been made."
+      },
+      {
+        "document": "Record confirming the ordering physician completed peer-to-peer review with a Bluepeak medical director",
+        "how_to_get": "Ask the ordering physician\u2019s office to request and complete the peer-to-peer review, then obtain written confirmation or documentation of the review and its outcome."
+      },
+      {
+        "document": "Physician\u2019s MRI order and clinical records supporting why the MRI was urgent",
+        "how_to_get": "Request the signed MRI order and the relevant office, hospital, or imaging records from Harbor Ridge and the ordering physician."
+      }
+    ],
+    "pitfalls": [
+      "Do not rely on the patient\u2019s statement that the MRI was urgent as a substitute for Bluepeak\u2019s peer-to-peer process.",
+      "Do not submit only a physician letter: the Bluepeak bulletin says that is insufficient for retro-authorization handled on or after July 1, 2026.",
+      "Do not miss the December 22, 2026 internal-appeal deadline; there are only seven days left."
+    ],
+    "supporting_cases": [
+      "CASE-BP-LIVE-01"
+    ],
+    "sources": []
+  },
+  "prior": null
+}
