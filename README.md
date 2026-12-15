@@ -78,4 +78,5 @@ $PY memory_app.py handle PT-2001 --no-memory     # baseline
 $PY memory_app.py outcome PT-2001 approved --note "NSA + triage record won"
 $PY memory_app.py why "Why does the agent cite case IDs and give one merged answer?"
 $PY memory_app.py graph && open out/graph_playbook.html   # graph view (needs internet for d3)
+../.venv/bin/streamlit run app.py                          # demo UI: What we remembered, letter comparison, Day 7, outcome counter
 ```

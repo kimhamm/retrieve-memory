@@ -257,7 +257,10 @@ async def handle(pid: str, fresh: bool = False) -> None:
             f"- {cases_line}\n- Sources: {', '.join(plan.sources) or 'none'}\n"
         )
     (out / "checklist.md").write_text(render_checklist(pid, facts, dl, plan, prior))
-    (out / "case.json").write_text(json.dumps({"facts": facts.model_dump(), "deadline": dl, "plan": plan.model_dump()}, indent=2))
+    (out / "case.json").write_text(json.dumps({
+        "facts": facts.model_dump(), "deadline": dl, "plan": plan.model_dump(),
+        "prior": prior.model_dump() if prior else None,  # for the UI's "Day 7" view
+    }, indent=2))
 
     # 6) remember the decision in my-case memory (so a restart recognises the case)
     status = (

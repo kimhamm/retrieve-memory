@@ -224,9 +224,9 @@ async def run_eval(out: Path | None) -> None:
 
 
 # ---------------------------------------------------------------- graph view
-async def graph(dataset: str, query: str | None, full: bool) -> Path:
+async def graph(dataset: str, query: str | None, full: bool, out_name: str | None = None) -> Path:
     """Export Cognee's interactive graph view for one dataset to a self-contained HTML file."""
-    out = ROOT / "out" / f"graph_{dataset}.html"
+    out = ROOT / "out" / f"graph_{out_name or dataset}.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     from cognee.api.v1.visualize.visualize import visualize_graph
 
@@ -258,6 +258,7 @@ def main() -> None:
     p_graph.add_argument("--dataset", default=PLAYBOOK)
     p_graph.add_argument("--query", help="show only the subgraph around this query")
     p_graph.add_argument("--subgraph", action="store_true", help="bounded subgraph instead of full graph")
+    p_graph.add_argument("--out-name", help="output file suffix: out/graph_<out-name>.html")
 
     p_eval = sub.add_parser("eval", help="run recall for every question in eval/questions.md")
     p_eval.add_argument("--out", type=Path, help="also write results to this markdown file")
@@ -284,7 +285,7 @@ def main() -> None:
         only = set(args.only.split(",")) if args.only else None
         asyncio.run(remember(args.reset, only, args.cases_only, args.dev_only))
     elif args.command == "graph":
-        asyncio.run(graph(args.dataset, args.query, not args.subgraph))
+        asyncio.run(graph(args.dataset, args.query, not args.subgraph, args.out_name))
     elif args.command == "why":
         print(asyncio.run(why(args.question)))
     elif args.command == "recall":
