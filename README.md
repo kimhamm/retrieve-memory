@@ -1,2 +1,58 @@
-# retrieve-memory
-Agentic AI Hackathon 2.0 (SF, 2026-12-15) - medical billing agent with Cognee memory
+# retrieve-memory — Medical-Bill Advocate Agent
+Agentic AI Hackathon 2.0 (SF, 2026-12-15) · **Track 7: Healthcare admin** · memory: [Cognee](https://docs.cognee.ai/)
+
+> **All payers, providers, patients and cases are fictional. Regulation text is a fictional summary, not legal advice.**
+
+**A patient faces this once. The agent has seen it a thousand times.**
+
+## Problem & users
+Denied claims (out-of-network ER, missing prior auth, "not medically necessary") are usually appealable, but patients only learn what wins after losing.
+The agent combines **collective memory** of past case outcomes with **my-case memory** to write the first appeal so it's built to win, or to tell the patient not to appeal.
+**Users:** patients and the family members who handle claims for them. Early users are free. Sharing an anonymized outcome is opt-in, and each shared outcome strengthens the memory for the next user.
+
+## Data sources & Cognee datasets
+| Dataset | Source | Contents |
+|---|---|---|
+| `playbook` | `data/cases/` (13 seeded + live) | EOB, denial letter, appeal summary, outcome, call notes. Patient tokens → `PATIENT` |
+| `payer_policies` | `data/payer_policies/` | Bluepeak prior-auth bulletin 2026-07, clinical policy BP-CP-0412 |
+| `reference` | `data/reference/` | No Surprises Act summary, appeal rules (180 days → IRO), CARC codes |
+| `patient_<id>` | `demo/<id>/` inbox + agent status | That patient's own EOB, letters, decisions, missing docs, outcome |
+
+Real codes, fictional data: CARC CO-242/197/50/18/29, CPT 99285, 70553, HCPCS A0427. Seven scenarios are mapped in `data/SCENARIOS.md`.
+
+## How the agent uses memory at runtime
+1. **`handle PT-2001`** ingests the inbox into `patient_PT-2001`. It extracts the facts and computes the deadline in code (notice 2026-09-30 + 180 days = **2027-03-29, 104 days left**).
+2. **Recall:** retrieves context from the patient's own dataset and the 3 collective datasets, then makes one grounded LLM call. That call returns the action, winning arguments, missing documents and pitfalls. Cited case IDs are checked against the retrieved context.
+3. **Output:** `out/PT-2001/appeal_letter.md` and `checklist.md`, both with `Supporting cases: CASE-NS-ER-01, CASE-NS-ER-02, CASE-NS-ER-03`. The checklist flags **"request the triage record from Valley Crest"** because winning cases had one and the patient doesn't.
+4. **Restart:** a 2nd run in a new process prints *"You already have an open case … still missing: Valley Crest ED triage record; itemized bill"*. This comes from Cognee memory, not local files.
+5. **`outcome PT-2001 approved`** saves the outcome to the patient's dataset. It also adds an **anonymized** `CASE-NS-LIVE-01` to `playbook` and runs `cognee.improve`. The next user's ER question already cites it (`eval/last_run.md`, S1).
+
+## Memory is load-bearing
+`handle PT-2001 --no-memory` (LLM only) writes a polite, generic letter. It never names the No Surprises Act, lists the ED records only as "if available", and has no deadline. That matches **CASE-NS-ER-03**: NSA alone was denied for *"insufficient evidence of emergency."* The memory version cites the NSA and the prudent-layperson standard, requires the triage record, and states the deadline. Compare `out/PT-2001/appeal_letter.md` with `appeal_letter_no_memory.md`.
+Eval: 7/7 scenarios answered correctly, each with cited cases (`eval/questions.md` → `eval/last_run.md`, run in a fresh process).
+
+## How we used Entire
+Every commit carries its AI-session checkpoint. The key **decision checkpoint is `01M9XPMXZXKM9XYPQ3MAK167K0`** (commit `b257873`). The first eval showed that `cognee.recall()` returns **one answer per dataset**: three answers per question, "context doesn't say" noise, and no case IDs. We also found **session-cache contamination**: earlier Q&A was replayed as "Previous conversation" inside the retrieval context. Decision: disable the session cache, retrieve context only, make **one merged LLM answer**, and keep only citations that appear in the retrieved context. Run `entire checkpoint explain 01M9XPMXZXKM9XYPQ3MAK167K0` to see the reasoning.
+
+## Bonus criteria implemented
+- Persistence across restarts (fresh-process eval, open-case recognition)
+- Feedback loop: outcome → anonymized case → collective memory → cited by the next user
+- Privacy: per-patient datasets, plus `scrub()` and `assert_anonymous()` before every collective write. The guard did block a claim number in testing.
+- Grounded citations with hallucination guard; memory vs no-memory baseline; scenario eval set
+
+## Known limitations
+- **Patient isolation is enforced in our code** (`datasets_for()`). All datasets belong to one Cognee user. Next step: one Cognee user per patient with dataset permissions.
+- **Feedback goes through new `playbook` cases**, not Cognee's `add_feedback()` session ratings, which need `CACHING=true`. We turned that off because of the contamination above.
+- Small synthetic corpus (14 cases). The LLM drafts letters, and a person must review them.
+
+## How to run
+```bash
+# needs ../.venv with cognee and a .env with LLM keys (never committed)
+PY=../.venv/bin/python
+$PY memory_app.py remember --reset              # load playbook / payer_policies / reference
+$PY memory_app.py eval --out eval/last_run.md    # 7 scenario questions
+$PY memory_app.py handle PT-2001 --fresh         # 1st visit -> out/PT-2001/
+$PY memory_app.py handle PT-2001                 # restart: recognizes open case
+$PY memory_app.py handle PT-2001 --no-memory     # baseline
+$PY memory_app.py outcome PT-2001 approved --note "NSA + triage record won"
+```
