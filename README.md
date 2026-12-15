@@ -17,6 +17,7 @@ The agent combines **collective memory** of past case outcomes with **my-case me
 | `payer_policies` | `data/payer_policies/` | Bluepeak prior-auth bulletin 2026-07, clinical policy BP-CP-0412 |
 | `reference` | `data/reference/` | No Surprises Act summary, appeal rules (180 days → IRO), CARC codes |
 | `patient_<id>` | `demo/<id>/` inbox + agent status | That patient's own EOB, letters, decisions, missing docs, outcome |
+| `dev_decisions` | `data/dev_decisions/` | Summaries of Entire decision checkpoints (how the app was built). Used only by `why`, never in patient answers |
 
 Real codes, fictional data: CARC CO-242/197/50/18/29, CPT 99285, 70553, HCPCS A0427. Seven scenarios are mapped in `data/SCENARIOS.md`.
 
@@ -33,12 +34,17 @@ Eval: 7/7 scenarios answered correctly, each with cited cases (`eval/questions.m
 
 ## How we used Entire
 Every commit carries its AI-session checkpoint. The key **decision checkpoint is `01M9XPMXZXKM9XYPQ3MAK167K0`** (commit `b257873`). The first eval showed that `cognee.recall()` returns **one answer per dataset**: three answers per question, "context doesn't say" noise, and no case IDs. We also found **session-cache contamination**: earlier Q&A was replayed as "Previous conversation" inside the retrieval context. Decision: disable the session cache, retrieve context only, make **one merged LLM answer**, and keep only citations that appear in the retrieved context. Run `entire checkpoint explain 01M9XPMXZXKM9XYPQ3MAK167K0` to see the reasoning.
+**Entire → Cognee:** decision summaries (no raw transcript) are loaded into `dev_decisions`, so the app can explain itself. Example: `why "Why does the agent cite case IDs and give one merged answer?"` returns the decision and cites checkpoint `01M9XPMXZXKM9XYPQ3MAK167K0`.
 
 ## Bonus criteria implemented
-- Persistence across restarts (fresh-process eval, open-case recognition)
-- Feedback loop: outcome → anonymized case → collective memory → cited by the next user
-- Privacy: per-patient datasets, plus `scrub()` and `assert_anonymous()` before every collective write. The guard did block a claim number in testing.
-- Grounded citations with hallucination guard; memory vs no-memory baseline; scenario eval set
+All verified working on 2026-12-15:
+- **Persistence across restarts:** eval runs in a fresh process, and the 2nd `handle` recognizes the open case.
+- **Feedback loop:** outcome → anonymized case → `playbook` + `cognee.improve` → the next user's answer cites `CASE-NS-LIVE-01`.
+- **App explains its own development (Entire → Cognee):** `why` answers from the `dev_decisions` dataset only.
+- **Visible memory:** `graph` exports Cognee's interactive graph view of a dataset to HTML.
+- **Privacy:** per-patient datasets, plus `scrub()` and `assert_anonymous()` before every collective write. The guard did block a claim number in testing. `.env` is gitignored and never read by us.
+- **Grounding and evaluation:** citations checked against retrieved context, a memory vs no-memory baseline, and a 7-scenario eval set.
+- *Not done:* Snyk scan, because the Snyk CLI isn't installed on the build machine.
 
 ## Known limitations
 - **Patient isolation is enforced in our code** (`datasets_for()`). All datasets belong to one Cognee user. Next step: one Cognee user per patient with dataset permissions.
@@ -55,4 +61,6 @@ $PY memory_app.py handle PT-2001 --fresh         # 1st visit -> out/PT-2001/
 $PY memory_app.py handle PT-2001                 # restart: recognizes open case
 $PY memory_app.py handle PT-2001 --no-memory     # baseline
 $PY memory_app.py outcome PT-2001 approved --note "NSA + triage record won"
+$PY memory_app.py why "Why does the agent cite case IDs and give one merged answer?"
+$PY memory_app.py graph && open out/graph_playbook.html   # graph view (needs internet for d3)
 ```
