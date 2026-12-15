@@ -1,0 +1,16 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01M9XQXKESMSNSYH4ZK6KH73AP",
+  "strategy": "manual-commit",
+  "branch": "bonus",
+  "checkpoints_count": 2,
+  "files_touched": [
+    "README.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "prompt": ""
+    }
+  ]
+}
