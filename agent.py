@@ -37,6 +37,7 @@ TODAY = date.fromisoformat(os.environ.get("ADVOCATE_TODAY", "2026-12-15"))
 APPEAL_WINDOW_DAYS = 180
 INBOX, OUT = ROOT / "demo", ROOT / "out"
 PATIENT_ID = re.compile(r"^PT-\d{4}$")
+PAYER_ABBR = {"Northstar Health Plan": "NS", "Bluepeak Insurance": "BP"}  # matches data/cases naming
 # identifiers that must never reach collective memory
 IDENTIFIERS = [re.compile(p) for p in (r"\bPT-\d{4}\b", r"patient_PT", r"\b[A-Z]{3}-\d{5}-\d{2}\b", r"\b[A-Z]{2}-\d{2}-\d{6,7}\b")]
 
@@ -53,6 +54,16 @@ def datasets_for(pid: str) -> list[str]:
     ds = [patient_dataset(pid), *ALL_DATASETS]
     assert [d for d in ds if d.startswith("patient_")] == [patient_dataset(pid)]
     return ds
+
+
+SCRUB = [(IDENTIFIERS[0], "PATIENT"), (IDENTIFIERS[1], "PATIENT"), (IDENTIFIERS[2], "[member ID]"), (IDENTIFIERS[3], "[claim]")]
+
+
+def scrub(text: str) -> str:
+    """Replace identifiers (LLM-written plan text can echo claim numbers)."""
+    for pat, repl in SCRUB:
+        text = pat.sub(repl, text)
+    return text
 
 
 def assert_anonymous(text: str) -> None:
@@ -326,7 +337,7 @@ async def outcome(pid: str, result: str, note: str) -> None:
     )
 
     # 2) anonymized case -> collective playbook (+ repo copy under data/cases/)
-    payer_abbr = "".join(w[0] for w in f["payer"].split()[:2]).upper()
+    payer_abbr = PAYER_ABBR.get(f["payer"], "".join(w[0] for w in f["payer"].split()[:2]).upper())
     n = len(list((DATA / "cases").glob(f"CASE-{payer_abbr}-LIVE-*"))) + 1
     cid = f"CASE-{payer_abbr}-LIVE-{n:02d}"
     month = f["date_of_service"][:7]
@@ -365,8 +376,9 @@ async def outcome(pid: str, result: str, note: str) -> None:
 ## Lesson for future cases
 Agent-recommended package ({plan['action']}) was followed and the result was {result}. Built from: {', '.join(plan['supporting_cases'])}.
 """
-    for t in (summary, outcome_md, note):
-        assert_anonymous(t)
+    summary, outcome_md = scrub(summary), scrub(outcome_md)
+    for t in (summary, outcome_md):
+        assert_anonymous(t)  # last line of defence after scrub()
     d = DATA / "cases" / cid
     d.mkdir(parents=True, exist_ok=True)
     (d / "appeal_summary.md").write_text(summary)

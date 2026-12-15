@@ -28,3 +28,4 @@
 | CASE-BP-MN-01 | S6 | Bluepeak Insurance | Valley Crest Hospital | CO-50 | Approved |
 | CASE-BP-MN-02 | S6 | Bluepeak Insurance | Harbor Ridge Medical Center | CO-50 | Denied |
 | CASE-MR-AMB-01 | S7 | Northstar Health Plan | Metro Rapid EMS | CO-242 | Denied |
+| CASE-NS-LIVE-01 | LIVE | Northstar Health Plan | Valley Crest Hospital | CO-242 | Approved (anonymized from live user via `outcome`) |
