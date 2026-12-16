@@ -3,7 +3,21 @@ Agentic AI Hackathon 2.0 (SF, 2026-12-15) · **Track 7: Healthcare admin** · me
 
 > **All payers, providers, patients and cases are fictional. Regulation text is a fictional summary, not legal advice.**
 
-**A patient faces this once. The agent has seen it a thousand times.**
+## Run the judge demo
+
+**Run it:** `streamlit run app.py` → press **Run demo**. Restart Streamlit after pulling new code.
+
+From the extracted project directory, use Python 3.14 and a fresh virtual environment. The walkthrough needs only Streamlit and the included fictional files. No model credentials are required.
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-demo.txt
+.venv/bin/python -m streamlit run app.py --server.address localhost
+```
+
+Open [English](http://localhost:8501/) or [한국어](http://localhost:8501/?lang=ko) and select **Run demo**. Allow about 90 seconds. Watch for the six rules that move into shared memory after the first approval. The second appeal needs one patient interaction. [Project overview](SUBMISSION.md)
+
+The two-claim walkthrough uses scripted events and a saved agent letter. The chart illustrates a possible patient reaction. The eight-patient figures come from a separate simulation. **Graph DB** opens a saved Northstar subgraph and needs internet access for D3. The live controls below the demo require the separate setup at the end of this file.
 
 ## Problem & users
 Denied claims (out-of-network ER, missing prior auth, "not medically necessary") are usually appealable, but patients only learn what wins after losing.
@@ -29,18 +43,18 @@ Real codes, fictional data: CARC CO-242/197/50/18/29, CPT 99285, 70553, HCPCS A0
 5. **`outcome PT-2001 approved`** saves the outcome to the patient's dataset. It also adds an **anonymized** `CASE-NS-LIVE-01` to `playbook` and runs `cognee.improve`. The next user's ER question already cites it (`eval/last_run.md`, S1).
 
 ## Live memory (simulation)
-`simulate --n 8` starts the shared memory with **rules and payer policies only, no past cases**. Then 8 fictional patients (PT-3001..3008) arrive in a fixed order. For each one: handle → **simulated insurer** → the anonymized outcome is added to `playbook`. The same 8 are also run without memory. It uses its own Cognee state (`.sim_state/`), so the PT-2001 demo memory is untouched. The ordered event log is in `out/sim/events.json`, and the UI replays it. Insurer rules come from our scenarios: Northstar out-of-network ER needs NSA + triage; Bluepeak after July needs peer-to-peer; CO-50 needs BP-CP-0412; CO-18 only via a corrected claim; NSA does not cover ground ambulance.
+`simulate --n 8` starts the shared memory with **rules and payer policies only, no past cases**. Then 8 fictional patients (PT-3001..3008) arrive in a fixed order. For each one: handle → **simulated insurer** → the anonymized outcome is added to `playbook`. The same 8 are also run without memory. It uses its own Cognee state (`.sim_state/`), so the PT-2001 demo memory is untouched. The ordered event log is in `out/sim/events.json`. The UI reads its aggregate win counts. Insurer rules come from our scenarios: Northstar out-of-network ER needs NSA + triage; Bluepeak after July needs peer-to-peer; CO-50 needs BP-CP-0412; CO-18 only via a corrected claim; NSA does not cover ground ambulance.
 
 ## Memory is load-bearing
 `handle PT-2001 --no-memory` (LLM only) writes a polite, generic letter. It never names the No Surprises Act, lists the ED records only as "if available", and has no deadline. That matches **CASE-NS-ER-03**: NSA alone was denied for *"insufficient evidence of emergency."* The memory version cites the NSA and the prudent-layperson standard, requires the triage record, and states the deadline. Compare `out/PT-2001/appeal_letter.md` with `appeal_letter_no_memory.md`.
 Eval: 7/7 scenarios answered correctly, each with cited cases (`eval/questions.md` → `eval/last_run.md`, run in a fresh process).
 
 ## How we used Entire
-Every commit carries its AI-session checkpoint. The key **decision checkpoint is `01M9XPMXZXKM9XYPQ3MAK167K0`** (commit `b257873`). The first eval showed that `cognee.recall()` returns **one answer per dataset**: three answers per question, "context doesn't say" noise, and no case IDs. We also found **session-cache contamination**: earlier Q&A was replayed as "Previous conversation" inside the retrieval context. Decision: disable the session cache, retrieve context only, make **one merged LLM answer**, and keep only citations that appear in the retrieved context. Run `entire checkpoint explain 01M9XPMXZXKM9XYPQ3MAK167K0` to see the reasoning.
+The key **decision checkpoint is `01M9XPMXZXKM9XYPQ3MAK167K0`** (commit `b257873`). The first eval showed that `cognee.recall()` returns **one answer per dataset**: three answers per question, "context doesn't say" noise, and no case IDs. We also found **session-cache contamination**: earlier Q&A was replayed as "Previous conversation" inside the retrieval context. Decision: disable the session cache, retrieve context only, make **one merged LLM answer**, and keep only citations that appear in the retrieved context. Run `entire checkpoint explain 01M9XPMXZXKM9XYPQ3MAK167K0` to see the reasoning.
 **Entire → Cognee:** decision summaries (no raw transcript) are loaded into `dev_decisions`, so the app can explain itself. Example: `why "Why does the agent cite case IDs and give one merged answer?"` returns the decision and cites checkpoint `01M9XPMXZXKM9XYPQ3MAK167K0`.
 
 ## Bonus criteria implemented
-All verified working on 2026-12-15:
+Project notes from 2026-12-15:
 - **Persistence across restarts:** eval runs in a fresh process, and the 2nd `handle` recognizes the open case.
 - **Feedback loop:** outcome → anonymized case → `playbook` + `cognee.improve` → the next user's answer cites `CASE-NS-LIVE-01`.
 - **App explains its own development (Entire → Cognee):** `why` answers from the `dev_decisions` dataset only.
@@ -52,9 +66,7 @@ All verified working on 2026-12-15:
 ## Security
 **Scanned (2026-12-15, Snyk CLI 1.1309.1):**
 - `snyk test --file=requirements.txt`: 168 dependencies tested, **17 issues**, all transitive via `cognee==1.6.13`. That's 2 critical and 1 high in `orjson 3.13.0`, 3 high in `litellm 1.113.5`, 1 high in `httpx 0.29.0`, plus 9 medium and 1 low.
-  - **No fixed version exists yet** for any high/critical issue (Snyk `fixedIn` is empty). `cognee`, `orjson` and `litellm` are already the latest on PyPI, so we pinned versions and are tracking these issues.
-  - Our exposure (our assessment): the app is a local CLI. It runs no web server (gunicorn, litellm proxy) and processes only our own fictional files plus responses from the configured LLM provider.
-  - One medium issue has an upgrade path (`gunicorn` → 27.0.0). It's out of scope; we fixed only high/critical.
+  - This historical scan covers the full agent dependencies. Review the findings before deploying. Run the walkthrough locally with fictional data only.
 - `snyk code test` (static analysis): **0 issues**. It analyzed our 2 Python source files (`memory_app.py`, `agent.py`). `.snyk` excludes `.env`, `.venv/`, `.cognee_system/`, `.data_storage/`, `out/`, `.claude/` and `__pycache__/`, so those are never uploaded.
 
 **Privacy measures in the code:**
@@ -67,13 +79,17 @@ All verified working on 2026-12-15:
 ## Known limitations
 - **Patient isolation is enforced in our code** (`datasets_for()`). All datasets belong to one Cognee user. Next step: one Cognee user per patient with dataset permissions.
 - **Feedback goes through new `playbook` cases**, not Cognee's `add_feedback()` session ratings, which need `CACHING=true`. We turned that off because of the contamination above.
-- Small synthetic corpus (14 cases). The LLM drafts letters, and a person must review them.
+- Small synthetic corpus. The LLM drafts letters, and a person must review them.
 
-## How to run
+## Optional live agent setup
+
+Use a separate environment with Cognee-compatible LLM and embedding credentials in a local `.env`. Live commands may incur model charges and update local memory and output files. Use a fresh project copy to preserve the included examples.
+
 ```bash
-# needs ../.venv with cognee and a .env with LLM keys (never committed)
-PY=../.venv/bin/python
-$PY memory_app.py remember --reset              # load playbook / payer_policies / reference
+python3 -m venv .venv
+PY=.venv/bin/python
+$PY -m pip install -r requirements.txt
+$PY memory_app.py remember              # load playbook / payer_policies / reference
 $PY memory_app.py eval --out eval/last_run.md    # 7 scenario questions
 $PY memory_app.py handle PT-2001 --fresh         # 1st visit -> out/PT-2001/
 $PY memory_app.py handle PT-2001                 # restart: recognizes open case
@@ -82,5 +98,5 @@ $PY memory_app.py outcome PT-2001 approved --note "NSA + triage record won"
 $PY memory_app.py why "Why does the agent cite case IDs and give one merged answer?"
 $PY memory_app.py graph && open out/graph_playbook.html   # graph view (needs internet for d3)
 $PY memory_app.py simulate --n 8                          # live-memory run: 8 fictional patients, separate Cognee state
-../.venv/bin/streamlit run app.py                          # demo UI: Live memory replay first, then PT-2001 tabs
+$PY -m streamlit run app.py --server.address localhost
 ```

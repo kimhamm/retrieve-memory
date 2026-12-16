@@ -13,12 +13,15 @@ import re
 import subprocess
 import sys
 import time
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 import streamlit as st
 
 import demo_flow
+from demo_effects import stream_message, confetti
+from experience import chart
+from demo_locale import korean, korean_html
 
 ROOT = Path(__file__).resolve().parent
 CASES = ROOT / "data" / "cases"
@@ -130,11 +133,39 @@ def ner_tally() -> tuple[int, int]:
     return won, total
 
 
-# ---------------------------------------------------------------- page
-st.set_page_config(page_title="Retrieve", page_icon="🩺", layout="wide")
-st.markdown(demo_flow.CSS, unsafe_allow_html=True)
+# Graph HTML supports Force layout via its own buttons; Streamlit embeds via srcdoc, so no URL hash.
+# Click "Force" (data-layout="organic") and "Fit to view" (#btn-fit) after load, then re-fit as it settles.
+GRAPH_BOOT = """<script>
+window.addEventListener('load', function () {
+  var f = document.querySelector('.ctrl-btn[data-layout="organic"]');
+  if (f && !f.classList.contains('active')) f.click();
+  [800, 2000, 4000].forEach(function (t) {
+    setTimeout(function () { var b = document.getElementById('btn-fit'); if (b) b.click(); }, t);
+  });
+});
+</script>"""
 
-pid = st.sidebar.text_input("Patient token", "PT-2001")
+GRAPH_FILE = ROOT / "out" / "graph_playbook_northstar.html"
+
+
+def show_graph(height):
+    source = GRAPH_FILE.read_text()
+    source = source.replace("</body>", GRAPH_BOOT + "</body>", 1) if "</body>" in source else source + GRAPH_BOOT
+    st.components.v1.html(source, height=height, scrolling=True)
+
+
+# ---------------------------------------------------------------- page
+st.set_page_config(page_title="Retrieve", page_icon="🩺", layout="wide", initial_sidebar_state="collapsed")
+st.markdown("<style>" + (ROOT / "workspace.css").read_text() + "</style>", unsafe_allow_html=True)
+
+h1, language, h3, h4 = st.columns([5.6, 1.45, 1.2, 1.35], vertical_alignment="center")
+lang = language.selectbox("Language / 언어", ["English", "한국어"],
+                          index=1 if st.query_params.get("lang") == "ko" else 0,
+                          label_visibility="collapsed", key="demo_language")
+tr = korean if lang == "한국어" else str
+render = korean_html if lang == "한국어" else str
+
+pid = st.sidebar.text_input(tr("Patient token"), "PT-2001", key="patient_token")
 st.sidebar.caption(f"Inbox: demo/{pid}/ · Output: out/{pid}/")
 
 ss = st.session_state
@@ -143,54 +174,76 @@ ss.setdefault("playing", False)
 steps = demo_flow.build(ROOT, case_card)
 fr = demo_flow.frames(steps)
 
-h1, h2, h3, h4 = st.columns([6, 1.5, 0.9, 0.9], vertical_alignment="center")
-h1.markdown("### Retrieve — Every denial we've seen helps you win yours")
-h1.caption("Fictional data · Not legal advice")
-if h2.button("▶ Submit claim", type="primary", use_container_width=True):
+h1.markdown(render("""<div class="brand"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5h13a5 5 0 0 1 0 10H4m5-5-5 5 5 5"/></svg>Retrieve<span>Claims workspace</span></div>"""), unsafe_allow_html=True)
+if ss.f < 0 and h4.button(tr("Run demo"), type="primary", use_container_width=True):
     ss.f, ss.playing = 0, True
-if h3.button("⏸ Pause" if ss.playing else "⏵ Resume", disabled=ss.f < 0 or ss.f >= len(fr) - 1,
+    st.rerun()
+if 0 <= ss.f < len(fr) - 1 and h3.button(tr("Pause" if ss.playing else "Resume"),
              use_container_width=True):
     ss.playing = not ss.playing
-if h4.button("↺ Replay", disabled=ss.f < 0, use_container_width=True):
+if ss.f >= 0 and h4.button(tr("Replay"), type="primary" if ss.f == len(fr) - 1 else "secondary", use_container_width=True):
     ss.f, ss.playing = 0, True
 
-left, right = st.columns([2, 1], gap="large")
+st.markdown('<div class="rule"></div>', unsafe_allow_html=True)
+left, right = st.columns([1.85, 1], gap="medium")
+ko = lang == "한국어"
+
+
+@st.dialog("Cognee · 지식 그래프" if ko else "Cognee · Knowledge graph",
+           width="large", on_dismiss="rerun")
+def graph_dialog():
+    if not GRAPH_FILE.exists():
+        st.warning("실행 도구의 Memory graph 탭에서 그래프를 먼저 생성하세요." if ko
+                   else "Use Build Northstar graph in the Memory graph tab first.")
+        return
+    stamp = datetime.fromtimestamp(GRAPH_FILE.stat().st_mtime).strftime("%Y-%m-%d %H:%M")
+    st.caption((f"Northstar 응급실 청구 관련 그래프 · {stamp} 저장본" if ko else
+                f"Northstar ER claims · Graph snapshot saved {stamp}"))
+    show_graph(530)
+
+
+with right:
+    heading, action = st.columns([1, 1.15], vertical_alignment="center")
+    heading.markdown(f'<div class="memory-heading">{tr("Memory")}</div>', unsafe_allow_html=True)
+    viewing_graph = action.button("그래프 DB" if ko else "Graph DB", icon=":material/hub:",
+                                  key="view_graph", use_container_width=True)
+if viewing_graph:
+    graph_dialog()
+
 if ss.f < 0:
     with left:
-        with st.container(border=True):
-            st.markdown("**① Progress**")
-            st.caption("Press ▶ Submit claim: two Northstar ER denials from the same hospital, one after another.")
-            st.caption(demo_flow.wins_line(ROOT))
-        with st.container(border=True, height=430):
-            st.markdown("**② Agent activity**")
-            st.caption("The agent's calls, messages, letters and faxes appear here.")
-    right.markdown(demo_flow.memory_idle_html(), unsafe_allow_html=True)
+        st.markdown(render(demo_flow.queue_html()), unsafe_allow_html=True)
+        st.caption(tr(demo_flow.wins_line(ROOT)))
+    right.markdown(render(demo_flow.memory_idle_html()), unsafe_allow_html=True)
 else:
     si, n = fr[ss.f]
     step = steps[si]
-    req_frames = [k for k, (s_i, _) in enumerate(fr) if steps[s_i]["req"] == step["req"]]
     with left:
-        with st.container(border=True):
-            st.markdown(f"**① {demo_flow.REQ_TITLE[step['req']]}**")
-            st.progress((req_frames.index(ss.f) + 1) / len(req_frames))
-            st.markdown(demo_flow.chips_html(steps, si) + demo_flow.counters_html(steps, si, n),
-                        unsafe_allow_html=True)
-            st.caption(demo_flow.wins_line(ROOT))
-        with st.container(border=True, height=430):
-            _, cur = demo_flow.revealed(steps, si, n)
-            st.markdown(demo_flow.activity_html(step, cur, demo_flow.asks_before(steps, si)),
-                        unsafe_allow_html=True)
-    right.markdown(demo_flow.memory_html(steps, si, n), unsafe_allow_html=True)
+        st.markdown(render(demo_flow.progress_html(steps, si, n)), unsafe_allow_html=True)
+        st.markdown(chart(steps, fr, ss.f, lang == "한국어"), unsafe_allow_html=True)
+        _, cur = demo_flow.revealed(steps, si, n)
+        activity = demo_flow.activity_html(step, cur, demo_flow.asks_before(steps, si))
+        activity, reading_time = stream_message(render(activity), ss.playing)
+        if ss.playing and step["req"] == 2 and ss.f == len(fr) - 1 and ("badge",) in cur:
+            activity += confetti()
+        label = "에이전트 활동" if lang == "한국어" else "Agent activity"
+        st.markdown(f'<section class="agent-stage"><div class="agent-label">'
+                    f'<svg width="20" height="18" viewBox="0 0 20 18" aria-hidden="true">'
+                    f'<path d="M1 9h4l3-7 4 14 3-7h4" stroke="currentColor" fill="none" '
+                    f'stroke-width="1.8" stroke-linejoin="round"/></svg>{label}</div>'
+                    f'{activity}</section>', unsafe_allow_html=True)
+        st.caption(tr(demo_flow.wins_line(ROOT)))
+    right.markdown(render(demo_flow.memory_html(steps, si, n, korean=lang == "한국어")), unsafe_allow_html=True)
 
-if ss.playing:
+if ss.playing and not viewing_graph:
     if ss.f < len(fr) - 1:
-        time.sleep(demo_flow.delay(steps, fr, ss.f))
+        time.sleep(max(reading_time, demo_flow.delay(steps, fr, ss.f)))
         ss.f += 1
         st.rerun()
     ss.playing = False
 
-st.write("")
-live = st.expander("Live controls (real agent runs)", expanded=False)
+st.caption(tr("Fictional data · Not legal advice"))
+live = st.expander(tr("Live controls (real agent runs)"), expanded=False)
 with live:
     tab_new, tab_day7, tab_outcome, tab_why, tab_graph = st.tabs(
         ["PT-2001 live run", "Day 7: patient comes back (app restarted)", "Report outcome",
@@ -203,18 +256,6 @@ KEY_DECISIONS = [  # static, so the tab is useful before any click (summaries in
     ("01M9XQ69CE1P341BX0SM1A8X2A", "5a34718",
      "Scrub patient IDs before sharing outcomes, with an assert as the last guard. The guard caught a leaked claim number."),
 ]
-
-# Graph HTML supports Force layout via its own buttons; Streamlit embeds via srcdoc, so no URL hash.
-# Click "Force" (data-layout="organic") and "Fit to view" (#btn-fit) after load, then re-fit as it settles.
-GRAPH_BOOT = """<script>
-window.addEventListener('load', function () {
-  var f = document.querySelector('.ctrl-btn[data-layout="organic"]');
-  if (f && !f.classList.contains('active')) f.click();
-  [800, 2000, 4000].forEach(function (t) {
-    setTimeout(function () { var b = document.getElementById('btn-fit'); if (b) b.click(); }, t);
-  });
-});
-</script>"""
 
 # ---- New denial
 with tab_new:
@@ -343,12 +384,9 @@ with tab_why:
 with tab_graph:
     st.write("Cognee's knowledge graph: the neighborhood around Northstar out-of-network ER cases "
              "(query-seeded subgraph, so nearby nodes from other payers can appear).")
-    g = ROOT / "out" / "graph_playbook_northstar.html"
     if st.button("Build Northstar graph"):
         with st.spinner("Rendering graph…"):
             run_cli("graph", "--query", "Northstar Health Plan out-of-network emergency room CO-242", "--out-name", "playbook_northstar")
-    if g.exists():
-        html = g.read_text()
-        html = html.replace("</body>", GRAPH_BOOT + "</body>", 1) if "</body>" in html else html + GRAPH_BOOT
-        st.components.v1.html(html, height=700, scrolling=True)
+    if GRAPH_FILE.exists():
+        show_graph(700)
         st.caption("Needs internet (d3 from CDN).")
