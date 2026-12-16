@@ -3,23 +3,22 @@ from demo_flow import counters
 
 
 def curve(steps, frames, claim, through):
-    events = [(i, steps[si]["items"][n-1][0]) for i, (si, n) in enumerate(frames)
+    events = [(i, steps[si]["items"][n-1]) for i, (si, n) in enumerate(frames)
               if steps[si]["req"] == claim]
-    y, baseline = 19, 19
+    y, requests = 19, 0
     points = [(8, y, "")]
-    for j, (i, kind) in enumerate(events, 1):
+    for j, (i, item) in enumerate(events, 1):
         if i > through:
             break
-        if kind == "deny":
-            baseline += 15
-            y = baseline + 6
-        elif kind == "ask":
-            baseline += 5
-            y = baseline + 14
+        # SVG y grows downwards. Only patient-facing events change the curve.
+        kind = item[0]
+        if kind == "ask":
+            requests += 1
+            y = min(88, 19 + 11 * requests + 15)
+        elif item[:2] == ("say", "patient"):
+            y = min(73, 19 + 11 * requests)
         elif kind == "approve":
-            y = 10 if baseline <= 24 else 38
-        elif kind not in ("learned", "badge"):
-            y = max(baseline, y - 7) if y > baseline else y
+            y = 10 + 8 * max(0, requests - 1)
         points.append((8 + round(584*j/len(events)), y, kind))
     return points
 
@@ -32,11 +31,9 @@ def trace(points, previous=False):
         mid = (x + nx) / 2
         path += f" C{mid} {y} {mid} {ny} {nx} {ny}"
         x, y = nx, ny
-        if kind == "deny":
-            markers.append(f'<path d="M{x-4} {y-4}l8 8m0 -8l-8 8" stroke="currentColor" stroke-width="3"/>')
-        elif kind == "ask":
+        if kind == "ask":
             markers.append(f'<circle cx="{x}" cy="{y}" r="4" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/>')
-    if not previous and points[-1][2] not in ("ask", "deny"):
+    if not previous and points[-1][2] != "ask":
         markers.append(f'<circle cx="{x}" cy="{y}" r="5" fill="currentColor"/>')
     style = 'class="prior" stroke-dasharray="5 4"' if previous else 'class="present"'
     return (f'<g {style}><path d="{path}" fill="none" stroke="currentColor" stroke-width="3"/>'
@@ -59,7 +56,7 @@ def chart(steps, frames, index, ko):
     prior = trace(curve(steps, frames, 1, index), True) if req == 2 else ""
     name = t("Patient experience", "환자 경험")
     note = t("Illustration, not survey data", "가상 연출 · 설문 결과 아님")
-    legend = t("× Denial　○ Patient request", "× 거절　○ 환자 요청")
+    legend = t("○ Request to patient", "○ 환자에게 요청")
     comparison = t("First claim", "첫 사례") if prior else ""
     current = t("Second claim", "두 번째 사례") if prior else t("First claim", "첫 사례")
     axis = t("Claim progress", "청구 진행률")
