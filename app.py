@@ -145,11 +145,16 @@ window.addEventListener('load', function () {
 });
 </script>"""
 
-GRAPH_FILE = ROOT / "out" / "graph_playbook_northstar.html"
+BUNDLED_GRAPH = ROOT / "assets" / "northstar.html"
+
+
+def graph_file():
+    local = ROOT / "out" / "graph_playbook_northstar.html"
+    return local if local.is_file() else BUNDLED_GRAPH
 
 
 def show_graph(height):
-    source = GRAPH_FILE.read_text()
+    source = graph_file().read_text()
     source = source.replace("</body>", GRAPH_BOOT + "</body>", 1) if "</body>" in source else source + GRAPH_BOOT
     st.components.v1.html(source, height=height, scrolling=True)
 
@@ -192,11 +197,12 @@ ko = lang == "한국어"
 @st.dialog("Cognee · 지식 그래프" if ko else "Cognee · Knowledge graph",
            width="large", on_dismiss="rerun")
 def graph_dialog():
-    if not GRAPH_FILE.exists():
+    if not graph_file().is_file():
         st.warning("실행 도구의 Memory graph 탭에서 그래프를 먼저 생성하세요." if ko
                    else "Use Build Northstar graph in the Memory graph tab first.")
         return
-    stamp = datetime.fromtimestamp(GRAPH_FILE.stat().st_mtime).strftime("%Y-%m-%d %H:%M")
+    stamp = ("2026-12-15 14:21" if graph_file() == BUNDLED_GRAPH else
+             datetime.fromtimestamp(graph_file().stat().st_mtime).strftime("%Y-%m-%d %H:%M"))
     st.caption((f"Northstar 응급실 청구 관련 그래프 · {stamp} 저장본" if ko else
                 f"Northstar ER claims · Graph snapshot saved {stamp}"))
     show_graph(530)
@@ -387,6 +393,6 @@ with tab_graph:
     if st.button("Build Northstar graph"):
         with st.spinner("Rendering graph…"):
             run_cli("graph", "--query", "Northstar Health Plan out-of-network emergency room CO-242", "--out-name", "playbook_northstar")
-    if GRAPH_FILE.exists():
+    if graph_file().is_file():
         show_graph(700)
         st.caption("Needs internet (d3 from CDN).")

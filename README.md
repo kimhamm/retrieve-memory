@@ -17,7 +17,7 @@ python3 -m venv .venv
 
 Open [English](http://localhost:8501/) or [한국어](http://localhost:8501/?lang=ko) and select **Run demo**. Allow about 90 seconds. Watch for the six rules that move into shared memory after the first approval. The second appeal needs one patient interaction. [Project overview](SUBMISSION.md)
 
-The two-claim walkthrough uses scripted events and a saved agent letter. The chart illustrates a possible patient reaction. The eight-patient figures come from a separate simulation. **Graph DB** opens a saved Northstar subgraph and needs internet access for D3. The live controls below the demo require the separate setup at the end of this file.
+The two-claim walkthrough uses scripted events and a saved agent letter. The chart illustrates a possible patient reaction. The eight-patient figures come from a separate simulation. **Graph DB** opens the bundled Northstar snapshot in `assets/northstar.html` and needs internet access for D3. If you rebuild the graph in Live controls, the local export takes priority. The live controls below the demo require the separate setup at the end of this file.
 
 ## Problem & users
 Denied claims (out-of-network ER, missing prior auth, "not medically necessary") are usually appealable, but patients only learn what wins after losing.
@@ -73,7 +73,7 @@ Project notes from 2026-12-15:
 - No patient tokens in shared memory. Collective datasets receive only anonymized text: `PT-####` → `PATIENT`, and claim numbers and member IDs are scrubbed.
 - `scrub()` runs first, then `assert_anonymous()` refuses any remaining identifier. In testing it blocked a real leak attempt, where LLM output echoed a claim number.
 - Each patient has their own `patient_<id>` dataset, and a query only touches its own dataset (`datasets_for()`).
-- `.env` (LLM keys) is gitignored and never read or printed by us. Generated graph HTML is gitignored because it embeds a local path.
+- `.env` (LLM keys) is gitignored and never read or printed by us. Raw graph exports in `out/` are gitignored because they contain local paths. The bundled snapshot uses relative document references.
 - Entire checkpoint transcripts were scanned for secrets before pushing: no API keys or `.env` contents found.
 
 ## Known limitations
